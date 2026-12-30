@@ -58,16 +58,16 @@
 
     @keyframes floaty {
       0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
+      50% { transform: translateY(-5px); }
     }
     .animate-floaty { animation: floaty 3s ease-in-out infinite; }
 
     @keyframes popIn {
-      0% { transform: scale(0.85); opacity: 0; }
-      70% { transform: scale(1.04); opacity: 1; }
+      0% { transform: scale(0.9); opacity: 0; }
+      70% { transform: scale(1.03); opacity: 1; }
       100% { transform: scale(1); opacity: 1; }
     }
-    .animate-pop-in { animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .animate-pop-in { animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
 
     @keyframes confettiFall {
       0% { transform: translateY(-20vh) rotate(0deg); opacity: 1; }
@@ -105,23 +105,23 @@
     }
   </style>
 </head>
-<body class="text-slate-800 antialiased pb-12">
+<body class="text-slate-800 antialiased pb-8 lg:pb-4">
 
   <!-- 紙吹雪レイヤー -->
   <div id="confetti-layer"></div>
 
-  <!-- ヘッダー（スマホ幅でも「ことばランド」が改行されない設計） -->
+  <!-- ヘッダー（スマホで改行なし・PCでは高さコンパクト） -->
   <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b-4 border-popYellow shadow-sm">
-    <div class="max-w-4xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+    <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2 lg:py-1.5 flex items-center justify-between gap-2">
       <button onclick="navigate('home')" class="flex items-center gap-2 text-left focus:outline-none group flex-shrink-0">
-        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-popYellow to-popOrange flex items-center justify-center shadow-md group-hover:scale-105 transition-transform flex-shrink-0">
-          <span id="header-logo-emoji" class="text-2xl leading-none">🦝</span>
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-popYellow to-popOrange flex items-center justify-center shadow-md group-hover:scale-105 transition-transform flex-shrink-0">
+          <span id="header-logo-emoji" class="text-xl sm:text-2xl leading-none">🦝</span>
         </div>
         <div class="min-w-0">
-          <h1 class="text-[17px] sm:text-2xl font-black tracking-tight text-popOrange leading-none whitespace-nowrap">
+          <h1 class="text-[16px] sm:text-xl font-black tracking-tight text-popOrange leading-none whitespace-nowrap">
             ことばランド
           </h1>
-          <p id="header-subtitle" class="text-[10px] sm:text-xs font-bold text-slate-500 mt-0.5 whitespace-nowrap">
+          <p id="header-subtitle" class="text-[10px] sm:text-[11px] font-bold text-slate-500 mt-0.5 whitespace-nowrap">
             ことばどろぼうと あそぼう！
           </p>
         </div>
@@ -129,118 +129,119 @@
 
       <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
         <button id="version-toggle" onclick="toggleVersion()"
-          class="pop-btn text-[10px] sm:text-xs font-black px-2 sm:px-3 py-1.5 rounded-full bg-indigo-100 border-2 border-indigo-300 text-indigo-700 hover:bg-indigo-200 whitespace-nowrap">
+          class="pop-btn text-[10px] sm:text-xs font-black px-2 sm:px-3 py-1 rounded-full bg-indigo-100 border-2 border-indigo-300 text-indigo-700 hover:bg-indigo-200 whitespace-nowrap">
           🔄 旧版
         </button>
-        <div class="flex items-center gap-1 bg-amber-100 border-2 border-amber-300 px-2 sm:px-3 py-1 rounded-full shadow-inner">
-          <span class="text-sm sm:text-base">⭐</span>
+        <div class="flex items-center gap-1 bg-amber-100 border-2 border-amber-300 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full shadow-inner">
+          <span class="text-xs sm:text-sm">⭐</span>
           <span id="header-stars" class="font-black text-amber-700 text-xs sm:text-sm">0</span>
         </div>
-        <div class="hidden sm:flex items-center gap-1 bg-sky-100 border-2 border-sky-300 px-3 py-1 rounded-full shadow-inner">
-          <span class="text-sm">🏆</span>
-          <span id="header-score" class="font-black text-sky-700 text-sm">0てん</span>
+        <div class="hidden sm:flex items-center gap-1 bg-sky-100 border-2 border-sky-300 px-2.5 py-1 rounded-full shadow-inner">
+          <span class="text-xs">🏆</span>
+          <span id="header-score" class="font-black text-sky-700 text-xs">0てん</span>
         </div>
         <button id="sound-toggle" onclick="toggleSound()" title="おと・よみあげ オン/オフ"
-          class="w-9 h-9 rounded-full bg-slate-100 border-2 border-slate-200 flex items-center justify-center text-base hover:bg-slate-200 transition-colors flex-shrink-0">
+          class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-slate-100 border-2 border-slate-200 flex items-center justify-center text-sm sm:text-base hover:bg-slate-200 transition-colors flex-shrink-0">
           🔊
         </button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-4xl mx-auto px-4 pt-5 space-y-5">
+  <!-- メインコンテンツ（PCフル画面で縦が見切れにくいコンパクト設計） -->
+  <main class="max-w-5xl mx-auto px-3 sm:px-4 pt-3 lg:pt-2.5 space-y-3 lg:space-y-2.5">
 
-    <!-- 音声読み上げ制限時の案内バー -->
-    <div id="speech-notice" class="hidden bg-amber-50 border-2 border-amber-300 text-amber-800 rounded-2xl px-4 py-2 text-xs font-bold flex items-center justify-between gap-2">
+    <!-- 音声読み上げ制限時の控えめな案内バー（本当に非対応・エラー時のみ表示） -->
+    <div id="speech-notice" class="hidden bg-amber-50 border-2 border-amber-300 text-amber-800 rounded-2xl px-3 py-1.5 text-[11px] sm:text-xs font-bold flex items-center justify-between gap-2">
       <span>🔇 この環境では音声よみあげが使えないため、効果音で反応しているよ</span>
       <button onclick="document.getElementById('speech-notice').classList.add('hidden')" class="text-amber-600 font-black px-2">✕</button>
     </div>
 
     <!-- キャラクター案内バナー -->
-    <section id="character-banner" class="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
+    <section id="character-banner" class="flex flex-col sm:flex-row items-start sm:items-center gap-2.5 sm:gap-3">
       <div id="char-avatar" onclick="pokeCharacter()"
-        class="relative flex-shrink-0 w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white border-4 border-emerald-500 shadow-md flex items-center justify-center animate-floaty cursor-pointer select-none overflow-visible">
+        class="relative flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 lg:w-16 lg:h-16 rounded-full bg-white border-4 border-emerald-500 shadow-md flex items-center justify-center animate-floaty cursor-pointer select-none overflow-visible">
       </div>
-      <div class="relative speech-bubble flex-1 bg-white rounded-3xl p-4 sm:p-5 shadow-md border-2 border-slate-100 w-full">
-        <div class="flex flex-wrap items-center gap-2 mb-1">
-          <span id="char-name" class="text-xs sm:text-sm font-black px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+      <div class="relative speech-bubble flex-1 bg-white rounded-3xl px-4 py-3 lg:px-4 lg:py-2.5 shadow-md border-2 border-slate-100 w-full">
+        <div class="flex flex-wrap items-center gap-2 mb-0.5">
+          <span id="char-name" class="text-[11px] sm:text-xs font-black px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
             ことばどろぼう
           </span>
           <button id="char-switch-btn" onclick="switchCharacter()" class="text-[11px] font-bold text-slate-400 hover:text-popBlue underline">
             キャラをかえる
           </button>
           <button id="char-speak-btn" onclick="speakCurrentCharLine(this)"
-            class="v2-only ml-auto text-xs font-black px-3 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100">
+            class="v2-only ml-auto text-[11px] sm:text-xs font-black px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100">
             🔊 きく
           </button>
         </div>
-        <p id="char-message" class="text-sm sm:text-base font-bold text-slate-700 leading-relaxed"></p>
+        <p id="char-message" class="text-xs sm:text-sm lg:text-base font-bold text-slate-700 leading-snug"></p>
       </div>
     </section>
 
     <!-- 1. ホーム画面 -->
-    <section id="view-home" class="space-y-5 animate-pop-in">
+    <section id="view-home" class="space-y-4 lg:space-y-3 animate-pop-in">
       <div onclick="startQuiz('challenge')"
-        class="pop-btn cursor-pointer bg-gradient-to-r from-popPink via-rose-400 to-orange-400 rounded-3xl p-5 sm:p-6 text-white shadow-[0_6px_0_#c93a6b] flex flex-col sm:flex-row items-center justify-between gap-4 border-2 border-white/40">
+        class="pop-btn cursor-pointer bg-gradient-to-r from-popPink via-rose-400 to-orange-400 rounded-3xl p-4 sm:p-5 lg:p-4 text-white shadow-[0_5px_0_#c93a6b] flex flex-col sm:flex-row items-center justify-between gap-3 border-2 border-white/40">
         <div class="text-center sm:text-left">
-          <div class="inline-block bg-white/25 backdrop-blur-sm text-xs font-black px-3 py-1 rounded-full mb-2">
+          <div class="inline-block bg-white/25 backdrop-blur-sm text-[11px] font-black px-2.5 py-0.5 rounded-full mb-1">
             🔥 まいにち ランダム3もん！
           </div>
-          <h2 class="text-2xl sm:text-3xl font-black drop-shadow-sm">きょうのチャレンジ</h2>
-          <p class="text-sm sm:text-base font-bold text-white/95 mt-1">
+          <h2 class="text-xl sm:text-2xl lg:text-3xl font-black drop-shadow-sm">きょうのチャレンジ</h2>
+          <p class="text-xs sm:text-sm font-bold text-white/95 mt-0.5">
             ぜんぶ せいかいで <strong>⭐+5</strong> ボーナス！
           </p>
         </div>
-        <div class="bg-white text-popPink font-black text-base sm:text-lg px-6 py-3 rounded-2xl shadow-md flex items-center gap-2 whitespace-nowrap">
+        <div class="bg-white text-popPink font-black text-sm sm:text-base px-5 py-2.5 rounded-2xl shadow-md flex items-center gap-2 whitespace-nowrap">
           <span>スタート！</span>
           <span>▶</span>
         </div>
       </div>
 
-      <div id="home-cards-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div id="home-cards-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 lg:gap-4">
         <button onclick="navigate('quiz-select')"
-          class="pop-btn text-left bg-white rounded-3xl p-5 shadow-[0_6px_0_#3a7bd5] border-4 border-popBlue flex flex-col justify-between h-full">
+          class="pop-btn text-left bg-white rounded-3xl p-4 lg:p-4 shadow-[0_5px_0_#3a7bd5] border-4 border-popBlue flex flex-col justify-between h-full">
           <div>
-            <div class="w-14 h-14 rounded-2xl bg-sky-100 flex items-center justify-center text-3xl mb-3">❓</div>
-            <h3 class="text-xl font-black text-sky-600 mb-1">ことばクイズ</h3>
-            <p class="text-xs sm:text-sm font-bold text-slate-600">ジャンルごとに 3たくで あそべるよ。</p>
+            <div class="w-12 h-12 rounded-2xl bg-sky-100 flex items-center justify-center text-2xl mb-2">❓</div>
+            <h3 class="text-lg sm:text-xl font-black text-sky-600 mb-1">ことばクイズ</h3>
+            <p class="text-xs font-bold text-slate-600">ジャンルごとに 3たくで あそべるよ。</p>
           </div>
-          <div class="mt-4 text-popBlue font-black text-xs">えらぶ →</div>
+          <div class="mt-3 text-popBlue font-black text-xs">えらぶ →</div>
         </button>
 
         <button onclick="navigate('zukan')"
-          class="pop-btn text-left bg-white rounded-3xl p-5 shadow-[0_6px_0_#4ca957] border-4 border-popGreen flex flex-col justify-between h-full">
+          class="pop-btn text-left bg-white rounded-3xl p-4 lg:p-4 shadow-[0_5px_0_#4ca957] border-4 border-popGreen flex flex-col justify-between h-full">
           <div>
             <div class="flex items-start justify-between gap-2">
-              <div class="w-14 h-14 rounded-2xl bg-emerald-100 flex items-center justify-center text-3xl mb-3">📖</div>
-              <span id="zukan-badge" class="bg-emerald-100 text-emerald-700 text-[11px] font-black px-2.5 py-1 rounded-full">0 / 30</span>
+              <div class="w-12 h-12 rounded-2xl bg-emerald-100 flex items-center justify-center text-2xl mb-2">📖</div>
+              <span id="zukan-badge" class="bg-emerald-100 text-emerald-700 text-[11px] font-black px-2.5 py-0.5 rounded-full">0 / 30</span>
             </div>
-            <h3 class="text-xl font-black text-emerald-600 mb-1">ことばずかん</h3>
-            <p class="text-xs sm:text-sm font-bold text-slate-600">あつめた ことばを タップで みられるよ。</p>
+            <h3 class="text-lg sm:text-xl font-black text-emerald-600 mb-1">ことばずかん</h3>
+            <p class="text-xs font-bold text-slate-600">あつめた ことばを タップで みられるよ。</p>
           </div>
-          <div class="mt-4 text-emerald-600 font-black text-xs">ひらく →</div>
+          <div class="mt-3 text-emerald-600 font-black text-xs">ひらく →</div>
         </button>
 
         <button id="home-shop-card" onclick="navigate('shop')"
-          class="v2-only pop-btn text-left bg-white rounded-3xl p-5 shadow-[0_6px_0_#d97706] border-4 border-amber-400 flex flex-col justify-between h-full">
+          class="v2-only pop-btn text-left bg-white rounded-3xl p-4 lg:p-4 shadow-[0_5px_0_#d97706] border-4 border-amber-400 flex flex-col justify-between h-full">
           <div>
-            <div class="w-14 h-14 rounded-2xl bg-amber-100 flex items-center justify-center text-3xl mb-3">🛍️</div>
-            <h3 class="text-xl font-black text-amber-600 mb-1">ほしショップ</h3>
-            <p class="text-xs sm:text-sm font-bold text-slate-600">⭐ を つかって あいぼうを きせかえ！</p>
+            <div class="w-12 h-12 rounded-2xl bg-amber-100 flex items-center justify-center text-2xl mb-2">🛍️</div>
+            <h3 class="text-lg sm:text-xl font-black text-amber-600 mb-1">ほしショップ</h3>
+            <p class="text-xs font-bold text-slate-600">⭐ を つかって あいぼうを きせかえ！</p>
           </div>
-          <div class="mt-4 text-amber-600 font-black text-xs">おみせへ →</div>
+          <div class="mt-3 text-amber-600 font-black text-xs">おみせへ →</div>
         </button>
       </div>
 
-      <div class="bg-white/85 rounded-3xl p-4 sm:p-5 border-2 border-amber-200 flex flex-wrap items-center justify-between gap-4">
-        <div class="flex items-center gap-3">
-          <span class="text-3xl">🌟</span>
+      <div class="bg-white/85 rounded-3xl px-4 py-3 lg:py-2.5 border-2 border-amber-200 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">🌟</span>
           <div>
-            <p class="text-xs font-bold text-slate-500">いまの ランク</p>
-            <p id="rank-title" class="text-lg font-black text-popOrange">ことばの たまご</p>
+            <p class="text-[10px] font-bold text-slate-500">いまの ランク</p>
+            <p id="rank-title" class="text-base sm:text-lg font-black text-popOrange leading-tight">ことばの たまご</p>
           </div>
         </div>
-        <div class="flex items-center gap-4">
+        <div class="flex items-center gap-3">
           <span class="sm:hidden text-xs font-black text-sky-700 bg-sky-100 px-3 py-1 rounded-full">
             🏆 <span id="mobile-score">0てん</span>
           </span>
@@ -252,53 +253,53 @@
     </section>
 
     <!-- 2. クイズジャンル選択画面 -->
-    <section id="view-quiz-select" class="hidden space-y-5 animate-pop-in">
+    <section id="view-quiz-select" class="hidden space-y-3 animate-pop-in">
       <div class="flex items-center justify-between">
-        <h2 class="text-2xl font-black text-slate-700">どの クイズで あそぶ？</h2>
-        <button onclick="navigate('home')" class="pop-btn bg-white border-2 border-slate-200 px-4 py-2 rounded-2xl text-sm font-black text-slate-600 shadow-sm">
+        <h2 class="text-xl sm:text-2xl font-black text-slate-700">どの クイズで あそぶ？</h2>
+        <button onclick="navigate('home')" class="pop-btn bg-white border-2 border-slate-200 px-3.5 py-1.5 rounded-2xl text-xs sm:text-sm font-black text-slate-600 shadow-sm">
           ← もどる
         </button>
       </div>
-      <div id="category-buttons" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+      <div id="category-buttons" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
     </section>
 
     <!-- 3. クイズプレイ画面 -->
-    <section id="view-quiz-play" class="hidden space-y-5 animate-pop-in">
+    <section id="view-quiz-play" class="hidden space-y-3 animate-pop-in">
       <div class="flex items-center justify-between gap-3">
-        <button onclick="navigate('home')" class="text-sm font-black text-slate-500 hover:text-slate-700 whitespace-nowrap">✕ やめる</button>
-        <div class="flex-1 bg-white h-4 rounded-full overflow-hidden border-2 border-slate-200 shadow-inner">
+        <button onclick="navigate('home')" class="text-xs sm:text-sm font-black text-slate-500 hover:text-slate-700 whitespace-nowrap">✕ やめる</button>
+        <div class="flex-1 bg-white h-3.5 rounded-full overflow-hidden border-2 border-slate-200 shadow-inner">
           <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-popYellow to-popOrange transition-all duration-300" style="width: 0%;"></div>
         </div>
-        <span id="quiz-counter" class="text-sm font-black text-popOrange whitespace-nowrap">1 / 3</span>
+        <span id="quiz-counter" class="text-xs sm:text-sm font-black text-popOrange whitespace-nowrap">1 / 3</span>
       </div>
 
-      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-4 border-popYellow text-center space-y-6">
+      <div class="bg-white rounded-3xl p-4 sm:p-6 lg:p-5 shadow-lg border-4 border-popYellow text-center space-y-4">
         <div class="flex items-center justify-center gap-2 flex-wrap">
-          <span id="quiz-category-badge" class="inline-block bg-amber-100 text-amber-700 text-xs font-black px-3 py-1 rounded-full">ジャンル</span>
-          <span id="quiz-level-badge" class="inline-block bg-sky-100 text-sky-700 text-xs font-black px-3 py-1 rounded-full">小1</span>
+          <span id="quiz-category-badge" class="inline-block bg-amber-100 text-amber-700 text-xs font-black px-3 py-0.5 rounded-full">ジャンル</span>
+          <span id="quiz-level-badge" class="inline-block bg-sky-100 text-sky-700 text-xs font-black px-3 py-0.5 rounded-full">小1</span>
           <button id="quiz-speak-btn" onclick="speakCurrentQuestion(this)"
-            class="v2-only inline-flex items-center gap-1 bg-sky-50 border-2 border-sky-200 text-sky-700 text-xs font-black px-3 py-1 rounded-full hover:bg-sky-100">
+            class="v2-only inline-flex items-center gap-1 bg-sky-50 border-2 border-sky-200 text-sky-700 text-xs font-black px-3 py-0.5 rounded-full hover:bg-sky-100">
             🔊 もんだいを きく
           </button>
         </div>
 
-        <h2 id="quiz-question" class="text-xl sm:text-3xl font-black text-slate-800 leading-snug"></h2>
-        <div id="quiz-options" class="grid grid-cols-1 gap-3 sm:gap-4 max-w-xl mx-auto"></div>
+        <h2 id="quiz-question" class="text-lg sm:text-2xl font-black text-slate-800 leading-snug"></h2>
+        <div id="quiz-options" class="grid grid-cols-1 gap-2.5 max-w-xl mx-auto"></div>
 
-        <div id="quiz-feedback" class="hidden pt-2 space-y-4">
-          <div id="feedback-box" class="rounded-2xl p-4 text-left border-2">
+        <div id="quiz-feedback" class="hidden pt-1 space-y-3">
+          <div id="feedback-box" class="rounded-2xl p-3.5 text-left border-2">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-              <p id="feedback-title" class="text-lg sm:text-xl font-black"></p>
+              <p id="feedback-title" class="text-base sm:text-lg font-black"></p>
               <button id="feedback-speak-btn" onclick="speakCurrentFeedback(this)"
-                class="v2-only text-xs font-black px-3 py-1 rounded-full bg-white/90 border border-slate-200 hover:bg-white">
+                class="v2-only text-xs font-black px-2.5 py-0.5 rounded-full bg-white/90 border border-slate-200 hover:bg-white">
                 🔊 よみあげ
               </button>
             </div>
-            <p id="feedback-detail" class="text-sm sm:text-base font-bold leading-relaxed"></p>
-            <p id="feedback-example" class="text-xs sm:text-sm font-bold text-slate-600 mt-2 bg-white/75 p-2.5 rounded-xl"></p>
+            <p id="feedback-detail" class="text-xs sm:text-sm font-bold leading-relaxed"></p>
+            <p id="feedback-example" class="text-xs font-bold text-slate-600 mt-1.5 bg-white/75 p-2 rounded-xl"></p>
           </div>
           <button id="next-question-btn" onclick="nextQuestion()"
-            class="pop-btn w-full sm:w-auto px-10 py-3.5 rounded-2xl bg-popBlue text-white font-black text-lg shadow-[0_5px_0_#2b6cb0]">
+            class="pop-btn w-full sm:w-auto px-8 py-2.5 rounded-2xl bg-popBlue text-white font-black text-base shadow-[0_4px_0_#2b6cb0]">
             つぎの もんだいへ ▶
           </button>
         </div>
@@ -307,12 +308,12 @@
 
     <!-- 4. クイズ結果画面 -->
     <section id="view-quiz-result" class="hidden animate-pop-in">
-      <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-xl border-4 border-popOrange text-center space-y-6">
-        <div id="result-emoji" class="text-6xl sm:text-7xl animate-bounce">🎉</div>
-        <h2 id="result-title" class="text-3xl font-black text-popOrange"></h2>
-        <p id="result-summary" class="text-base sm:text-lg font-bold text-slate-600"></p>
+      <div class="bg-white rounded-3xl p-5 sm:p-8 shadow-xl border-4 border-popOrange text-center space-y-4">
+        <div id="result-emoji" class="text-5xl sm:text-6xl animate-bounce">🎉</div>
+        <h2 id="result-title" class="text-2xl sm:text-3xl font-black text-popOrange"></h2>
+        <p id="result-summary" class="text-sm sm:text-base font-bold text-slate-600"></p>
 
-        <div class="inline-flex items-center gap-6 bg-amber-50 border-2 border-amber-200 rounded-3xl px-8 py-4">
+        <div class="inline-flex items-center gap-6 bg-amber-50 border-2 border-amber-200 rounded-3xl px-8 py-3">
           <div>
             <p class="text-xs font-bold text-slate-500">せいかい</p>
             <p id="result-correct" class="text-2xl sm:text-3xl font-black text-emerald-600">0 / 3</p>
@@ -324,17 +325,17 @@
           </div>
         </div>
 
-        <div class="flex flex-col sm:flex-row justify-center gap-3 pt-2">
+        <div class="flex flex-col sm:flex-row justify-center gap-3 pt-1">
           <button id="result-shop-btn" onclick="navigate('shop')"
-            class="v2-only pop-btn px-6 py-3.5 rounded-2xl bg-amber-400 text-white font-black text-base shadow-[0_5px_0_#d97706]">
+            class="v2-only pop-btn px-5 py-3 rounded-2xl bg-amber-400 text-white font-black text-sm sm:text-base shadow-[0_4px_0_#d97706]">
             🛍️ ほしショップへ
           </button>
           <button onclick="navigate('zukan')"
-            class="pop-btn px-6 py-3.5 rounded-2xl bg-popGreen text-white font-black text-base shadow-[0_5px_0_#3d8c47]">
+            class="pop-btn px-5 py-3 rounded-2xl bg-popGreen text-white font-black text-sm sm:text-base shadow-[0_4px_0_#3d8c47]">
             📖 ずかんを みる
           </button>
           <button onclick="navigate('home')"
-            class="pop-btn px-6 py-3.5 rounded-2xl bg-popBlue text-white font-black text-base shadow-[0_5px_0_#2b6cb0]">
+            class="pop-btn px-5 py-3 rounded-2xl bg-popBlue text-white font-black text-sm sm:text-base shadow-[0_4px_0_#2b6cb0]">
             🏠 ホーム
           </button>
         </div>
@@ -342,61 +343,61 @@
     </section>
 
     <!-- 5. ことばずかん画面 -->
-    <section id="view-zukan" class="hidden space-y-5 animate-pop-in">
+    <section id="view-zukan" class="hidden space-y-3 animate-pop-in">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="text-2xl font-black text-emerald-700">ことばずかん</h2>
-          <p class="text-xs font-bold text-slate-500">あつめた カードを おすと、いみと れいぶんが みられるよ！</p>
+          <h2 class="text-xl sm:text-2xl font-black text-emerald-700 leading-tight">ことばずかん</h2>
+          <p class="text-[11px] sm:text-xs font-bold text-slate-500">あつめた カードを おすと、いみと れいぶんが みられるよ！</p>
         </div>
-        <button onclick="navigate('home')" class="pop-btn bg-white border-2 border-slate-200 px-4 py-2 rounded-2xl text-sm font-black text-slate-600 shadow-sm">
+        <button onclick="navigate('home')" class="pop-btn bg-white border-2 border-slate-200 px-3.5 py-1.5 rounded-2xl text-xs sm:text-sm font-black text-slate-600 shadow-sm">
           ← もどる
         </button>
       </div>
-      <div id="zukan-filters" class="flex flex-wrap gap-2"></div>
-      <div id="zukan-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4"></div>
+      <div id="zukan-filters" class="flex flex-wrap gap-1.5"></div>
+      <div id="zukan-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 sm:gap-3"></div>
     </section>
 
-    <!-- 6. ほしショップ画面 -->
-    <section id="view-shop" class="hidden space-y-5 animate-pop-in">
+    <!-- 6. ほしショップ画面（PCフル画面で3x2が1画面に収まるコンパクト設計） -->
+    <section id="view-shop" class="hidden space-y-3 lg:space-y-2 animate-pop-in">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="text-2xl font-black text-amber-600">ほしショップ</h2>
-          <p class="text-xs font-bold text-slate-500">あつめた ⭐ で あいぼうの かざりを ゲットしよう！</p>
+          <h2 class="text-xl sm:text-2xl font-black text-amber-600 leading-tight">ほしショップ</h2>
+          <p class="text-[11px] sm:text-xs font-bold text-slate-500">あつめた ⭐ で あいぼうの かざりを ゲットしよう！</p>
         </div>
-        <button onclick="navigate('home')" class="pop-btn bg-white border-2 border-slate-200 px-4 py-2 rounded-2xl text-sm font-black text-slate-600 shadow-sm">
+        <button onclick="navigate('home')" class="pop-btn bg-white border-2 border-slate-200 px-3.5 py-1.5 rounded-2xl text-xs sm:text-sm font-black text-slate-600 shadow-sm">
           ← もどる
         </button>
       </div>
-      <div id="shop-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-4"></div>
+      <div id="shop-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 lg:gap-2.5"></div>
     </section>
 
   </main>
 
   <!-- ずかん詳細モーダル -->
   <div id="word-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4" onclick="closeWordModal()">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-4 border-popGreen animate-pop-in relative" onclick="event.stopPropagation()">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border-4 border-popGreen animate-pop-in relative" onclick="event.stopPropagation()">
       <button onclick="closeWordModal()" class="absolute right-4 top-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-slate-500">✕</button>
       <div id="modal-icon" class="text-5xl text-center mb-2">🌟</div>
-      <div class="text-center mb-4">
+      <div class="text-center mb-3">
         <span id="modal-category" class="inline-block text-[11px] font-black px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 mb-1"></span>
         <h3 id="modal-word" class="text-2xl sm:text-3xl font-black text-slate-800"></h3>
         <p id="modal-reading" class="text-xs font-bold text-slate-400 mt-1"></p>
       </div>
-      <div class="space-y-3">
-        <div class="bg-amber-50 rounded-2xl p-3.5 border border-amber-200">
+      <div class="space-y-2.5">
+        <div class="bg-amber-50 rounded-2xl p-3 border border-amber-200">
           <p class="text-[11px] font-black text-amber-600 mb-0.5">いみ</p>
           <p id="modal-meaning" class="text-sm font-bold text-slate-700 leading-relaxed"></p>
         </div>
-        <div class="bg-sky-50 rounded-2xl p-3.5 border border-sky-200">
+        <div class="bg-sky-50 rounded-2xl p-3 border border-sky-200">
           <p class="text-[11px] font-black text-sky-600 mb-0.5">れいぶん</p>
           <p id="modal-example" class="text-sm font-bold text-slate-700 leading-relaxed"></p>
         </div>
       </div>
-      <div class="flex gap-2 mt-5">
-        <button id="modal-speak-btn" onclick="speakModalWord(this)" class="v2-only pop-btn flex-1 py-3 rounded-2xl bg-sky-500 text-white font-black shadow-[0_4px_0_#0284c7]">
+      <div class="flex gap-2 mt-4">
+        <button id="modal-speak-btn" onclick="speakModalWord(this)" class="v2-only pop-btn flex-1 py-2.5 rounded-2xl bg-sky-500 text-white font-black shadow-[0_4px_0_#0284c7]">
           🔊 きく
         </button>
-        <button onclick="closeWordModal()" class="pop-btn flex-1 py-3 rounded-2xl bg-popGreen text-white font-black shadow-[0_4px_0_#3d8c47]">
+        <button onclick="closeWordModal()" class="pop-btn flex-1 py-2.5 rounded-2xl bg-popGreen text-white font-black shadow-[0_4px_0_#3d8c47]">
           とじる
         </button>
       </div>
@@ -420,7 +421,7 @@
     // =========================================================================
     // 定数・データ定義（全30問内蔵）
     // =========================================================================
-    var STORAGE_KEY = 'kotoba_land_save_v3';
+    var STORAGE_KEY = 'kotoba_land_save_v4';
 
     var WORDS = [
       { id: 'w001', word: 'かんしゃ', kanji: '感謝', level: 2, category: 'こころ', meaning: '「ありがとう」と、ありがたいと思うきもち。', example: 'おてつだいをしてくれた友だちに、かんしゃの気もちをつたえた。', choices: ['かんしゃ', 'こうかい', 'まんぞく'], answerIndex: 0 },
@@ -456,11 +457,11 @@
     ];
 
     var CATEGORY_META = {
-      'こころ':   { icon: '💛', cardBorder: 'border-rose-300 shadow-[0_5px_0_#fda4af]', text: 'text-rose-700' },
-      'くらし':   { icon: '🏠', cardBorder: 'border-sky-300 shadow-[0_5px_0_#7dd3fc]', text: 'text-sky-700' },
-      'がっこう': { icon: '🏫', cardBorder: 'border-amber-300 shadow-[0_5px_0_#fcd34d]', text: 'text-amber-700' },
-      'まなび':   { icon: '✏️', cardBorder: 'border-indigo-300 shadow-[0_5px_0_#a5b4fc]', text: 'text-indigo-700' },
-      'しぜん':   { icon: '🌿', cardBorder: 'border-emerald-300 shadow-[0_5px_0_#6ee7b7]', text: 'text-emerald-700' }
+      'こころ':   { icon: '💛', cardBorder: 'border-rose-300 shadow-[0_4px_0_#fda4af]', text: 'text-rose-700' },
+      'くらし':   { icon: '🏠', cardBorder: 'border-sky-300 shadow-[0_4px_0_#7dd3fc]', text: 'text-sky-700' },
+      'がっこう': { icon: '🏫', cardBorder: 'border-amber-300 shadow-[0_4px_0_#fcd34d]', text: 'text-amber-700' },
+      'まなび':   { icon: '✏️', cardBorder: 'border-indigo-300 shadow-[0_4px_0_#a5b4fc]', text: 'text-indigo-700' },
+      'しぜん':   { icon: '🌿', cardBorder: 'border-emerald-300 shadow-[0_4px_0_#6ee7b7]', text: 'text-emerald-700' }
     };
 
     var SHOP_ITEMS = [
@@ -477,7 +478,7 @@
         nameHtml: 'ことばどろぼう',
         badgeClass: 'bg-emerald-100 text-emerald-800',
         borderClass: 'border-emerald-500',
-        svg: '<svg viewBox="0 0 100 100" class="w-16 h-16 sm:w-20 sm:h-20" xmlns="http://www.w3.org/2000/svg">'
+        svg: '<svg viewBox="0 0 100 100" class="w-12 h-12 sm:w-16 sm:h-16 lg:w-12 lg:h-12" xmlns="http://www.w3.org/2000/svg">'
            + '<circle cx="24" cy="24" r="12" fill="#7A7571"/>'
            + '<circle cx="24" cy="24" r="6.5" fill="#4A4541"/>'
            + '<circle cx="76" cy="24" r="12" fill="#7A7571"/>'
@@ -513,7 +514,7 @@
         nameHtml: 'ことば<ruby>博士<rt>はかせ</rt></ruby>',
         badgeClass: 'bg-sky-100 text-sky-700',
         borderClass: 'border-popBlue',
-        svg: '<svg viewBox="0 0 100 100" class="w-16 h-16 sm:w-20 sm:h-20" xmlns="http://www.w3.org/2000/svg">'
+        svg: '<svg viewBox="0 0 100 100" class="w-12 h-12 sm:w-16 sm:h-16 lg:w-12 lg:h-12" xmlns="http://www.w3.org/2000/svg">'
            + '<circle cx="50" cy="54" r="32" fill="#8B5A2B"/>'
            + '<ellipse cx="50" cy="64" rx="20" ry="18" fill="#F5DEB3"/>'
            + '<circle cx="38" cy="46" r="10" fill="#FFFFFF"/>'
@@ -542,7 +543,6 @@
     var charLineIdx = 0;
     var zukanFilter = 'all';
     var currentModalWord = null;
-    var cachedJaVoice = null;
     var speechTimer = null;
     var activeSpeakBtn = null;
     var activeSpeakBtnLabel = '';
@@ -580,21 +580,17 @@
             state.equippedItem = typeof parsed.equippedItem === 'string' ? parsed.equippedItem : 'none';
           }
         }
-      } catch (e) {
-        // localStorage が使えない環境でも停止しない
-      }
+      } catch (e) {}
     }
 
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        // 書き込みエラーは無視
-      }
+      } catch (e) {}
     }
 
     // =========================================================================
-    // 効果音（Tone.js・try-catch保護）
+    // 効果音（Tone.js）
     // =========================================================================
     function playTone(type) {
       if (!soundEnabled || typeof Tone === 'undefined') return;
@@ -614,24 +610,52 @@
             try { synth.triggerAttackRelease('A5', '0.15'); } catch (e) {}
           }, 90);
         } else {
-          synth.triggerAttackRelease('D5', '0.08');
+          synth.triggerAttackRelease('D5', '0.07');
         }
-      } catch (e) {
-        // 効果音再生不可の環境でもアプリは継続
-      }
+      } catch (e) {}
     }
 
     // =========================================================================
-    // 音声読み上げ（Web Speech API・try-catch保護＋効果音フォールバック）
+    // 自然な日本語音声の優先選択 & 読み上げ（Web Speech API）
     // =========================================================================
-    function loadJapaneseVoice() {
+    function getBestJapaneseVoice() {
       try {
         if (!('speechSynthesis' in window)) return null;
         var voices = window.speechSynthesis.getVoices() || [];
-        for (var i = 0; i < voices.length; i++) {
-          if (voices[i].lang && voices[i].lang.toLowerCase().indexOf('ja') !== -1) {
-            cachedJaVoice = voices[i];
-            return cachedJaVoice;
+        if (!voices.length) return null;
+
+        // 優先順位リスト（より自然な声）
+        var preferredNames = [
+          'Google 日本語',
+          'Kyoko (Enhanced)',
+          'Kyoko',
+          'Otoya (Enhanced)',
+          'Otoya',
+          'O-Ren',
+          'Hattori',
+          'Haruka',
+          'Ayumi'
+        ];
+
+        for (var p = 0; p < preferredNames.length; p++) {
+          for (var i = 0; i < voices.length; i++) {
+            if (voices[i].name && voices[i].name.indexOf(preferredNames[p]) !== -1) {
+              return voices[i];
+            }
+          }
+        }
+
+        // 日本語（ja-JP）のボイス
+        for (var j = 0; j < voices.length; j++) {
+          if (voices[j].lang && voices[j].lang.toLowerCase() === 'ja-jp') {
+            return voices[j];
+          }
+        }
+
+        // その他 ja を含むボイス
+        for (var k = 0; k < voices.length; k++) {
+          if (voices[k].lang && voices[k].lang.toLowerCase().indexOf('ja') !== -1) {
+            return voices[k];
           }
         }
       } catch (e) {}
@@ -665,21 +689,25 @@
           clearTimeout(speechTimer);
           speechTimer = null;
         }
+
         window.speechSynthesis.cancel();
         speechTimer = setTimeout(function () {
           try {
             var utter = new SpeechSynthesisUtterance(text);
-            var jaVoice = cachedJaVoice || loadJapaneseVoice();
-            if (jaVoice) {
-              utter.voice = jaVoice;
-              utter.lang = jaVoice.lang;
+            // 発話の直前にボイス一覧を再取得（誤判定防止）
+            var voice = getBestJapaneseVoice();
+            if (voice) {
+              utter.voice = voice;
+              utter.lang = voice.lang;
             } else {
               utter.lang = 'ja-JP';
             }
-            utter.rate = 0.95;
-            utter.pitch = 1.05;
+            utter.rate = 0.92;
+            utter.pitch = 1.0;
 
             utter.onstart = function () {
+              var notice = document.getElementById('speech-notice');
+              if (notice) notice.classList.add('hidden');
               if (btnEl) {
                 activeSpeakBtn = btnEl;
                 activeSpeakBtnLabel = btnEl.textContent;
@@ -687,8 +715,10 @@
               }
             };
             utter.onend = resetActiveSpeakBtn;
-            utter.onerror = function () {
+            utter.onerror = function (ev) {
               resetActiveSpeakBtn();
+              // cancelによる中断エラーは無視
+              if (ev && (ev.error === 'canceled' || ev.error === 'interrupted')) return;
               showSpeechFallbackNotice();
             };
 
@@ -729,8 +759,8 @@
       if (toggleBtn) {
         toggleBtn.textContent = isV1 ? '🔄 新版' : '🔄 旧版';
         toggleBtn.className = isV1
-          ? 'pop-btn text-[10px] sm:text-xs font-black px-2 sm:px-3 py-1.5 rounded-full bg-emerald-100 border-2 border-emerald-300 text-emerald-700 hover:bg-emerald-200 whitespace-nowrap'
-          : 'pop-btn text-[10px] sm:text-xs font-black px-2 sm:px-3 py-1.5 rounded-full bg-indigo-100 border-2 border-indigo-300 text-indigo-700 hover:bg-indigo-200 whitespace-nowrap';
+          ? 'pop-btn text-[10px] sm:text-xs font-black px-2 sm:px-3 py-1 rounded-full bg-emerald-100 border-2 border-emerald-300 text-emerald-700 hover:bg-emerald-200 whitespace-nowrap'
+          : 'pop-btn text-[10px] sm:text-xs font-black px-2 sm:px-3 py-1 rounded-full bg-indigo-100 border-2 border-indigo-300 text-indigo-700 hover:bg-indigo-200 whitespace-nowrap';
       }
 
       var logoEmoji = document.getElementById('header-logo-emoji');
@@ -743,7 +773,7 @@
       if (switchBtn) switchBtn.classList.toggle('hidden', isV1);
 
       var grid = document.getElementById('home-cards-grid');
-      if (grid) grid.className = isV1 ? 'grid grid-cols-1 sm:grid-cols-2 gap-4' : 'grid grid-cols-1 sm:grid-cols-3 gap-4';
+      if (grid) grid.className = isV1 ? 'grid grid-cols-1 sm:grid-cols-2 gap-3 lg:gap-4' : 'grid grid-cols-1 sm:grid-cols-3 gap-3 lg:gap-4';
 
       if (isV1) {
         charKey = 'hakase';
@@ -775,7 +805,7 @@
       var c = CHARACTERS[charKey] || CHARACTERS.dorobou;
       var avatar = document.getElementById('char-avatar');
       if (avatar) {
-        avatar.className = 'relative flex-shrink-0 w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white border-4 ' + c.borderClass + ' shadow-md flex items-center justify-center animate-floaty cursor-pointer select-none overflow-visible';
+        avatar.className = 'relative flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 lg:w-16 lg:h-16 rounded-full bg-white border-4 ' + c.borderClass + ' shadow-md flex items-center justify-center animate-floaty cursor-pointer select-none overflow-visible';
         var eq = null;
         if (appVersion === 'v2') {
           for (var i = 0; i < SHOP_ITEMS.length; i++) {
@@ -786,14 +816,14 @@
           }
         }
         var hatHtml = (eq && eq.id !== 'none')
-          ? '<span class="absolute -top-3 -right-1 text-2xl sm:text-3xl drop-shadow">' + eq.icon + '</span>'
+          ? '<span class="absolute -top-2.5 -right-1 text-xl sm:text-2xl drop-shadow">' + eq.icon + '</span>'
           : '';
         avatar.innerHTML = c.svg + hatHtml;
       }
 
       var badge = document.getElementById('char-name');
       if (badge) {
-        badge.className = 'text-xs sm:text-sm font-black px-2.5 py-0.5 rounded-full ' + c.badgeClass;
+        badge.className = 'text-[11px] sm:text-xs font-black px-2.5 py-0.5 rounded-full ' + c.badgeClass;
         badge.innerHTML = c.nameHtml;
       }
 
@@ -871,11 +901,11 @@
         var cat = cats[i];
         var meta = CATEGORY_META[cat] || { icon: '📘', cardBorder: 'border-slate-300', text: 'text-slate-700' };
         var count = WORDS.filter(function (w) { return w.category === cat; }).length;
-        html += '<button onclick="startQuiz(\'' + cat + '\')" class="pop-btn bg-white rounded-3xl p-5 border-4 ' + meta.cardBorder + ' text-left flex items-center gap-4">'
-          + '<span class="text-4xl">' + meta.icon + '</span>'
+        html += '<button onclick="startQuiz(\'' + cat + '\')" class="pop-btn bg-white rounded-3xl p-4 border-4 ' + meta.cardBorder + ' text-left flex items-center gap-3">'
+          + '<span class="text-3xl">' + meta.icon + '</span>'
           + '<div>'
-          + '<p class="text-xl font-black ' + meta.text + '">' + cat + '</p>'
-          + '<p class="text-xs font-bold text-slate-500">ぜんぶ ' + count + 'こ・3もん クイズ</p>'
+          + '<p class="text-lg font-black ' + meta.text + '">' + cat + '</p>'
+          + '<p class="text-[11px] font-bold text-slate-500">ぜんぶ ' + count + 'こ・3もん クイズ</p>'
           + '</div></button>';
       }
       document.getElementById('category-buttons').innerHTML = html;
@@ -913,7 +943,7 @@
 
       var optsHtml = '';
       for (var i = 0; i < q.choices.length; i++) {
-        optsHtml += '<button onclick="selectAnswer(' + i + ')" class="pop-btn w-full py-4 px-5 rounded-2xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 font-black text-lg text-slate-800">'
+        optsHtml += '<button onclick="selectAnswer(' + i + ')" class="pop-btn w-full py-3.5 px-5 rounded-2xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 font-black text-base sm:text-lg text-slate-800">'
           + q.choices[i] + '</button>';
       }
       document.getElementById('quiz-options').innerHTML = optsHtml;
@@ -944,11 +974,11 @@
       for (var i = 0; i < buttons.length; i++) {
         buttons[i].disabled = true;
         if (i === q.answerIndex) {
-          buttons[i].className = 'w-full py-4 px-5 rounded-2xl bg-emerald-100 border-4 border-emerald-500 font-black text-lg text-emerald-800';
+          buttons[i].className = 'w-full py-3.5 px-5 rounded-2xl bg-emerald-100 border-4 border-emerald-500 font-black text-base sm:text-lg text-emerald-800';
         } else if (i === idx) {
-          buttons[i].className = 'w-full py-4 px-5 rounded-2xl bg-rose-100 border-4 border-rose-400 font-black text-lg text-rose-800';
+          buttons[i].className = 'w-full py-3.5 px-5 rounded-2xl bg-rose-100 border-4 border-rose-400 font-black text-base sm:text-lg text-rose-800';
         } else {
-          buttons[i].className = 'w-full py-4 px-5 rounded-2xl bg-slate-100 border-2 border-slate-200 font-black text-lg text-slate-400';
+          buttons[i].className = 'w-full py-3.5 px-5 rounded-2xl bg-slate-100 border-2 border-slate-200 font-black text-base sm:text-lg text-slate-400';
         }
       }
 
@@ -958,12 +988,12 @@
         state.score += 10;
         if (state.learnedIds.indexOf(q.id) === -1) state.learnedIds.push(q.id);
         playTone('ok');
-        box.className = 'rounded-2xl p-4 text-left border-2 bg-emerald-50 border-emerald-300 text-emerald-900';
+        box.className = 'rounded-2xl p-3.5 text-left border-2 bg-emerald-50 border-emerald-300 text-emerald-900';
         document.getElementById('feedback-title').textContent = '⭕ せいかい！ずかんに ゲット！';
         setCharMessage('おおっ！「' + q.word + '」を いただいたぞ〜！');
       } else {
         playTone('ng');
-        box.className = 'rounded-2xl p-4 text-left border-2 bg-rose-50 border-rose-300 text-rose-900';
+        box.className = 'rounded-2xl p-3.5 text-left border-2 bg-rose-50 border-rose-300 text-rose-900';
         document.getElementById('feedback-title').textContent = '❌ おしい！せいかいは「' + q.choices[q.answerIndex] + '」';
         setCharMessage('どんまい！つぎは いっしょに つかまえよう！');
       }
@@ -1036,7 +1066,7 @@
       for (var i = 0; i < cats.length; i++) {
         var c = cats[i];
         var active = zukanFilter === c;
-        filterHtml += '<button onclick="setZukanFilter(\'' + c + '\')" class="px-3.5 py-1.5 rounded-full text-xs font-black border-2 transition-colors '
+        filterHtml += '<button onclick="setZukanFilter(\'' + c + '\')" class="px-3 py-1 rounded-full text-xs font-black border-2 transition-colors '
           + (active ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-emerald-50')
           + '">' + (c === 'all' ? 'ぜんぶ' : c) + '</button>';
       }
@@ -1048,11 +1078,11 @@
         var w = list[j];
         var learned = state.learnedIds.indexOf(w.id) !== -1;
         var meta = CATEGORY_META[w.category] || { icon: '📘', cardBorder: 'border-slate-200' };
-        gridHtml += '<button onclick="openWordModal(\'' + w.id + '\')" class="pop-btn rounded-2xl p-4 border-4 text-left '
+        gridHtml += '<button onclick="openWordModal(\'' + w.id + '\')" class="pop-btn rounded-2xl p-3 border-4 text-left '
           + (learned ? ('bg-white ' + meta.cardBorder) : 'bg-slate-100 border-slate-200 opacity-80') + '">'
-          + '<div class="text-2xl mb-1">' + (learned ? meta.icon : '🔒') + '</div>'
-          + '<p class="font-black text-base text-slate-800">' + (learned ? w.word : '？？？') + '</p>'
-          + '<p class="text-[11px] font-bold text-slate-400">' + w.category + '</p>'
+          + '<div class="text-xl mb-0.5">' + (learned ? meta.icon : '🔒') + '</div>'
+          + '<p class="font-black text-sm text-slate-800">' + (learned ? w.word : '？？？') + '</p>'
+          + '<p class="text-[10px] font-bold text-slate-400">' + w.category + '</p>'
           + '</button>';
       }
       document.getElementById('zukan-grid').innerHTML = gridHtml;
@@ -1101,7 +1131,7 @@
     }
 
     // =========================================================================
-    // ほしショップ
+    // ほしショップ（PCフル画面で見切れないコンパクトカード＋きせかえ時音声再生）
     // =========================================================================
     function renderShop() {
       var html = '';
@@ -1113,19 +1143,19 @@
 
         var btnHtml = '';
         if (equipped) {
-          btnHtml = '<span class="inline-block w-full py-2 rounded-xl bg-amber-100 text-amber-800 text-xs font-black">そうびちゅう ✨</span>';
+          btnHtml = '<span class="inline-block w-full py-1.5 rounded-xl bg-amber-100 text-amber-800 text-xs font-black">そうびちゅう ✨</span>';
         } else if (owned) {
-          btnHtml = '<button onclick="equipItem(\'' + item.id + '\')" class="pop-btn w-full py-2 rounded-xl bg-sky-500 text-white text-xs font-black shadow-[0_3px_0_#0284c7]">つける</button>';
+          btnHtml = '<button onclick="equipItem(\'' + item.id + '\')" class="pop-btn w-full py-1.5 rounded-xl bg-sky-500 text-white text-xs font-black shadow-[0_3px_0_#0284c7]">つける</button>';
         } else {
           btnHtml = '<button onclick="buyItem(\'' + item.id + '\')" ' + (canBuy ? '' : 'disabled')
-            + ' class="pop-btn w-full py-2 rounded-xl ' + (canBuy ? 'bg-amber-400 text-white shadow-[0_3px_0_#d97706]' : 'bg-slate-200 text-slate-400 cursor-not-allowed')
+            + ' class="pop-btn w-full py-1.5 rounded-xl ' + (canBuy ? 'bg-amber-400 text-white shadow-[0_3px_0_#d97706]' : 'bg-slate-200 text-slate-400 cursor-not-allowed')
             + ' text-xs font-black">⭐' + item.cost + ' で こうかん</button>';
         }
 
-        html += '<div class="bg-white rounded-3xl p-4 border-4 ' + (equipped ? 'border-amber-400' : 'border-slate-200') + ' text-center flex flex-col justify-between gap-3">'
-          + '<div><div class="text-4xl mb-2">' + item.icon + '</div>'
-          + '<p class="font-black text-base text-slate-800">' + item.name + '</p>'
-          + '<p class="text-[11px] font-bold text-slate-500">' + item.desc + '</p></div>'
+        html += '<div class="bg-white rounded-3xl p-3 sm:p-4 lg:p-3 border-4 ' + (equipped ? 'border-amber-400' : 'border-slate-200') + ' text-center flex flex-col justify-between gap-2">'
+          + '<div><div class="text-3xl sm:text-4xl lg:text-3xl mb-1">' + item.icon + '</div>'
+          + '<p class="font-black text-sm sm:text-base text-slate-800 leading-tight">' + item.name + '</p>'
+          + '<p class="text-[10px] sm:text-[11px] font-bold text-slate-500">' + item.desc + '</p></div>'
           + btnHtml + '</div>';
       }
       document.getElementById('shop-grid').innerHTML = html;
@@ -1143,8 +1173,9 @@
       saveState();
       playTone('buy');
       spawnConfetti();
-      setCharMessage('わーい！「' + item.name + '」ありがとう！にあうかな？');
-      speakText('わーい！' + item.name + 'を もらったよ！');
+      var msg = 'わーい！「' + item.name + '」を ゲットしたよ！にあうかな？';
+      setCharMessage(msg);
+      speakText(msg, document.getElementById('char-speak-btn'));
       updateHeader();
       renderCharacter(true);
       renderShop();
@@ -1155,12 +1186,16 @@
       state.equippedItem = id;
       saveState();
       playTone('buy');
+      var itemName = '';
       for (var i = 0; i < SHOP_ITEMS.length; i++) {
         if (SHOP_ITEMS[i].id === id) {
-          setCharMessage('「' + SHOP_ITEMS[i].name + '」に きせかえたよ！');
+          itemName = SHOP_ITEMS[i].name;
           break;
         }
       }
+      var msg = '「' + itemName + '」に きせかえたよ！';
+      setCharMessage(msg);
+      speakText(msg, document.getElementById('char-speak-btn'));
       renderCharacter(true);
       renderShop();
     }
@@ -1197,9 +1232,9 @@
       loadSave();
       try {
         if ('speechSynthesis' in window) {
-          loadJapaneseVoice();
+          getBestJapaneseVoice();
           if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
-            window.speechSynthesis.onvoiceschanged = loadJapaneseVoice;
+            window.speechSynthesis.onvoiceschanged = getBestJapaneseVoice;
           }
         }
       } catch (e) {}
