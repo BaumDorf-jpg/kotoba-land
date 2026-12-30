@@ -1,431 +1,940 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ことばランド | たのしく ことばを まなぼう！</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- 丸みのある日本語フォント（M PLUS Rounded 1c） -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800;900&display=swap" rel="stylesheet" />
-  <!-- Tone.js（効果音用） -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            rounded: ['"M PLUS Rounded 1c"', 'sans-serif'],
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ことばランド | たのしく ことばを まなぼう！</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { rounded: ['"M PLUS Rounded 1c"', "sans-serif"] },
+            colors: {
+              popYellow: "#FFD93D",
+              popOrange: "#FF8400",
+              popBlue: "#4D96FF",
+              popGreen: "#6BCB77",
+              popPink: "#FF6B9D",
+              popCream: "#FFF9EB",
+            },
           },
-          colors: {
-            popYellow: '#FFD93D',
-            popOrange: '#FF8400',
-            popBlue: '#4D96FF',
-            popGreen: '#6BCB77',
-            popPink: '#FF6B9D',
-            popCream: '#FFF9EB',
-          }
+        },
+      };
+    </script>
+    <style>
+      body {
+        font-family: "M PLUS Rounded 1c", sans-serif;
+        background: radial-gradient(
+          circle at 10% 20%,
+          #fff7d6 0%,
+          #e8f5ff 50%,
+          #ffe8f1 100%
+        );
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+      ruby {
+        ruby-position: over;
+      }
+      rt {
+        font-size: 0.55em;
+        font-weight: 700;
+        color: #555;
+        line-height: 1;
+      }
+      .pop-btn {
+        transition:
+          transform 0.12s ease,
+          box-shadow 0.12s ease;
+      }
+      .pop-btn:hover {
+        transform: translateY(-2px);
+      }
+      .pop-btn:active {
+        transform: translateY(3px);
+        box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15) !important;
+      }
+      @keyframes floaty {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-6px);
         }
       }
-    }
-  </script>
-  <style>
-    body {
-      font-family: 'M PLUS Rounded 1c', sans-serif;
-      background: radial-gradient(circle at 10% 20%, #FFF7D6 0%, #E8F5FF 50%, #FFE8F1 100%);
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    ruby { ruby-position: over; }
-    rt {
-      font-size: 0.55em;
-      font-weight: 700;
-      color: #555;
-      line-height: 1;
-    }
-
-    .pop-btn {
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
-    }
-    .pop-btn:hover { transform: translateY(-2px); }
-    .pop-btn:active {
-      transform: translateY(3px);
-      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15) !important;
-    }
-
-    @keyframes floaty {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
-    }
-    .animate-floaty { animation: floaty 3s ease-in-out infinite; }
-
-    @keyframes popIn {
-      0% { transform: scale(0.7); opacity: 0; }
-      70% { transform: scale(1.06); opacity: 1; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-    .animate-pop-in { animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
-
-    @keyframes confettiFall {
-      0% { transform: translateY(-20vh) rotate(0deg); opacity: 1; }
-      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
-    }
-    .confetti-piece {
-      position: fixed;
-      top: 0;
-      width: 12px;
-      height: 12px;
-      border-radius: 3px;
-      pointer-events: none;
-      z-index: 9999;
-      animation: confettiFall 1.8s linear forwards;
-    }
-
-    .speech-bubble::before {
-      content: "";
-      position: absolute;
-      left: -10px;
-      top: 50%;
-      transform: translateY(-50%);
-      border-width: 8px 12px 8px 0;
-      border-style: solid;
-      border-color: transparent #ffffff transparent transparent;
-    }
-    @media (max-width: 640px) {
-      .speech-bubble::before {
-        left: 24px;
-        top: -10px;
-        transform: none;
-        border-width: 0 8px 12px 8px;
-        border-color: transparent transparent #ffffff transparent;
+      .animate-floaty {
+        animation: floaty 3s ease-in-out infinite;
       }
-    }
-  </style>
-</head>
-<body class="text-slate-800 antialiased pb-12">
+      @keyframes popIn {
+        0% {
+          transform: scale(0.85);
+          opacity: 0;
+        }
+        70% {
+          transform: scale(1.04);
+          opacity: 1;
+        }
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+      .animate-pop-in {
+        animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      }
+      @keyframes confettiFall {
+        0% {
+          transform: translateY(-20vh) rotate(0deg);
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(100vh) rotate(720deg);
+          opacity: 0;
+        }
+      }
+      .confetti-piece {
+        position: fixed;
+        top: 0;
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        pointer-events: none;
+        z-index: 9999;
+        animation: confettiFall 1.8s linear forwards;
+      }
+      .speech-bubble::before {
+        content: "";
+        position: absolute;
+        left: -10px;
+        top: 50%;
+        transform: translateY(-50%);
+        border-width: 8px 12px 8px 0;
+        border-style: solid;
+        border-color: transparent #fff transparent transparent;
+      }
+      @media (max-width: 640px) {
+        .speech-bubble::before {
+          left: 24px;
+          top: -10px;
+          transform: none;
+          border-width: 0 8px 12px 8px;
+          border-color: transparent transparent #fff transparent;
+        }
+      }
+    </style>
+  </head>
+  <body class="text-slate-800 antialiased pb-12">
+    <div id="confetti-layer"></div>
 
-  <div id="confetti-layer"></div>
-
-  <!-- ヘッダー -->
-  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b-4 border-popYellow shadow-sm">
-    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-      <button onclick="navigate('home')" class="flex items-center gap-2 text-left focus:outline-none group">
-        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-popYellow to-popOrange flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
-          <span class="text-2xl sm:text-3xl">🌈</span>
-        </div>
-        <div>
-          <h1 class="text-xl sm:text-2xl font-black tracking-wide text-popOrange leading-none drop-shadow-sm">
-            ことばランド
-          </h1>
-          <p class="text-[10px] sm:text-xs font-bold text-slate-500 mt-0.5">
-            たのしく ことばを まなぼう！
-          </p>
-        </div>
-      </button>
-
-      <div class="flex items-center gap-2 sm:gap-3">
-        <div class="flex items-center gap-1.5 bg-amber-100 border-2 border-amber-300 px-3 py-1.5 rounded-full shadow-inner">
-          <span class="text-lg sm:text-xl">⭐</span>
-          <span id="header-stars" class="font-black text-amber-700 text-sm sm:text-base">0</span>
-        </div>
-        <div class="hidden sm:flex items-center gap-1.5 bg-sky-100 border-2 border-sky-300 px-3 py-1.5 rounded-full shadow-inner">
-          <span class="text-base">🏆</span>
-          <span id="header-score" class="font-black text-sky-700 text-sm sm:text-base">0てん</span>
-        </div>
-        <button id="sound-toggle" onclick="toggleSound()" title="おとを オン/オフ"
-          class="w-10 h-10 rounded-full bg-slate-100 border-2 border-slate-200 flex items-center justify-center text-lg hover:bg-slate-200 transition-colors">
-          🔊
+    <header
+      class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b-4 border-popYellow shadow-sm"
+    >
+      <div
+        class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2"
+      >
+        <button
+          onclick="navigate('home')"
+          class="flex items-center gap-2 text-left focus:outline-none group"
+        >
+          <div
+            class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-popYellow to-popOrange flex items-center justify-center shadow-md group-hover:scale-105 transition-transform"
+          >
+            <span class="text-2xl sm:text-3xl">🌈</span>
+          </div>
+          <div>
+            <h1
+              class="text-xl sm:text-2xl font-black tracking-wide text-popOrange leading-none"
+            >
+              ことばランド
+            </h1>
+            <p class="text-[10px] sm:text-xs font-bold text-slate-500 mt-0.5">
+              たのしく ことばを まなぼう！
+            </p>
+          </div>
         </button>
-      </div>
-    </div>
-  </header>
-
-  <main class="max-w-4xl mx-auto px-4 pt-6 space-y-6">
-
-    <!-- 読み込みエラー表示 -->
-    <div id="load-error" class="hidden bg-rose-50 border-4 border-rose-300 text-rose-800 rounded-3xl p-5 font-bold">
-      <p class="text-lg font-black mb-1">⚠️ words.json を よみこめなかったよ</p>
-      <p id="load-error-msg" class="text-sm"></p>
-    </div>
-
-    <!-- キャラクター案内バナー -->
-    <section id="character-banner" class="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
-      <div id="char-avatar" class="flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border-4 border-popBlue shadow-md flex items-center justify-center animate-floaty cursor-pointer" onclick="pokeCharacter()"></div>
-      <div class="relative speech-bubble flex-1 bg-white rounded-3xl p-4 sm:p-5 shadow-md border-2 border-slate-100 w-full">
-        <div class="flex items-center gap-2 mb-1">
-          <span id="char-name" class="text-xs sm:text-sm font-black px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700">
-            ことば<ruby>博士<rt>はかせ</rt></ruby>
-          </span>
-          <button onclick="switchCharacter()" class="text-[11px] font-bold text-slate-400 hover:text-popBlue underline">
-            キャラをかえる
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div
+            class="flex items-center gap-1.5 bg-amber-100 border-2 border-amber-300 px-3 py-1.5 rounded-full"
+          >
+            <span>⭐</span
+            ><span
+              id="header-stars"
+              class="font-black text-amber-700 text-sm sm:text-base"
+              >0</span
+            >
+          </div>
+          <div
+            class="hidden sm:flex items-center gap-1.5 bg-sky-100 border-2 border-sky-300 px-3 py-1.5 rounded-full"
+          >
+            <span>🏆</span
+            ><span
+              id="header-score"
+              class="font-black text-sky-700 text-sm sm:text-base"
+              >0てん</span
+            >
+          </div>
+          <button
+            id="sound-toggle"
+            onclick="toggleSound()"
+            class="w-10 h-10 rounded-full bg-slate-100 border-2 border-slate-200 flex items-center justify-center text-lg"
+          >
+            🔊
           </button>
         </div>
-        <p id="char-message" class="text-sm sm:text-base font-bold text-slate-700 leading-relaxed">
-          words.json を よみこみちゅう…
-        </p>
       </div>
-    </section>
+    </header>
 
-    <!-- 1. ホーム画面 -->
-    <section id="view-home" class="space-y-6 animate-pop-in">
-      <div onclick="startQuiz('challenge')"
-        class="pop-btn cursor-pointer bg-gradient-to-r from-popPink via-rose-400 to-orange-400 rounded-3xl p-5 sm:p-6 text-white shadow-[0_6px_0_#c93a6b] flex flex-col sm:flex-row items-center justify-between gap-4 border-2 border-white/40">
-        <div class="text-center sm:text-left">
-          <div class="inline-block bg-white/25 backdrop-blur-sm text-xs font-black px-3 py-1 rounded-full mb-2">
-            🔥 まいにち あそぼう！
+    <main class="max-w-4xl mx-auto px-4 pt-6 space-y-6">
+      <div
+        id="load-error"
+        class="hidden bg-amber-50 border-4 border-amber-300 text-amber-900 rounded-3xl p-4 font-bold text-sm"
+      >
+        ⚠️ words.json
+        を直接よみこめなかったため、内蔵データでうごかしているよ（ローカルサーバー経由だと
+        words.json が反映されるよ）。
+      </div>
+
+      <section
+        id="character-banner"
+        class="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4"
+      >
+        <div
+          id="char-avatar"
+          onclick="pokeCharacter()"
+          class="flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border-4 border-popBlue shadow-md flex items-center justify-center animate-floaty cursor-pointer"
+        ></div>
+        <div
+          class="relative speech-bubble flex-1 bg-white rounded-3xl p-4 sm:p-5 shadow-md border-2 border-slate-100 w-full"
+        >
+          <div class="flex items-center gap-2 mb-1">
+            <span
+              id="char-name"
+              class="text-xs sm:text-sm font-black px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700"
+            ></span>
+            <button
+              onclick="switchCharacter()"
+              class="text-[11px] font-bold text-slate-400 hover:text-popBlue underline"
+            >
+              キャラをかえる
+            </button>
           </div>
-          <h2 class="text-2xl sm:text-3xl font-black drop-shadow-sm">きょうのチャレンジ</h2>
-          <p class="text-sm sm:text-base font-bold text-white/95 mt-1">
-            ランダムで <strong>3もん</strong> ちょうぜん！ぜんぶ せいかいで <strong>⭐+5</strong> プレゼント！
+          <p
+            id="char-message"
+            class="text-sm sm:text-base font-bold text-slate-700"
+          >
+            words.json を よみこみちゅう…
           </p>
         </div>
-        <div class="bg-white text-popPink font-black text-base sm:text-lg px-6 py-3 rounded-2xl shadow-md flex items-center gap-2 whitespace-nowrap">
-          <span>スタート！</span>
-          <span>▶</span>
-        </div>
-      </div>
+      </section>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-        <button onclick="navigate('quiz-select')"
-          class="pop-btn text-left bg-white rounded-3xl p-6 shadow-[0_6px_0_#3a7bd5] border-4 border-popBlue flex flex-col justify-between h-full group">
-          <div>
-            <div class="w-16 h-16 rounded-2xl bg-sky-100 flex items-center justify-center text-4xl mb-4 group-hover:scale-110 transition-transform">
+      <section id="view-home" class="space-y-6 animate-pop-in">
+        <div
+          onclick="startQuiz('challenge')"
+          class="pop-btn cursor-pointer bg-gradient-to-r from-popPink via-rose-400 to-orange-400 rounded-3xl p-5 sm:p-6 text-white shadow-[0_6px_0_#c93a6b] flex flex-col sm:flex-row items-center justify-between gap-4"
+        >
+          <div class="text-center sm:text-left">
+            <div
+              class="inline-block bg-white/25 text-xs font-black px-3 py-1 rounded-full mb-2"
+            >
+              🔥 まいにち あそぼう！
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-black">きょうのチャレンジ</h2>
+            <p class="text-sm sm:text-base font-bold text-white/95 mt-1">
+              ランダムで <strong>3もん</strong> ちょうぜん！ぜんぶ せいかいで
+              <strong>⭐+5</strong>！
+            </p>
+          </div>
+          <div
+            class="bg-white text-popPink font-black text-base sm:text-lg px-6 py-3 rounded-2xl shadow-md whitespace-nowrap"
+          >
+            スタート！ ▶
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <button
+            onclick="navigate('quiz-select')"
+            class="pop-btn text-left bg-white rounded-3xl p-6 shadow-[0_6px_0_#3a7bd5] border-4 border-popBlue"
+          >
+            <div
+              class="w-16 h-16 rounded-2xl bg-sky-100 flex items-center justify-center text-4xl mb-4"
+            >
               ❓
             </div>
             <h3 class="text-2xl font-black text-sky-600 mb-2">ことばクイズ</h3>
-            <p class="text-sm font-bold text-slate-600 leading-relaxed">
-              3つの せんたくしから せいかいを えらぼう！ジャンルごとに ちょうせんできるよ。
+            <p class="text-sm font-bold text-slate-600">
+              ジャンルごとに 3つの せんたくしから せいかいを えらぼう！
             </p>
-          </div>
-          <div class="mt-5 inline-flex items-center gap-1 text-popBlue font-black text-sm">
-            <span>あそびを えらぶ</span>
-            <span>→</span>
-          </div>
-        </button>
-
-        <button onclick="navigate('zukan')"
-          class="pop-btn text-left bg-white rounded-3xl p-6 shadow-[0_6px_0_#4ca957] border-4 border-popGreen flex flex-col justify-between h-full group">
-          <div>
+          </button>
+          <button
+            onclick="navigate('zukan')"
+            class="pop-btn text-left bg-white rounded-3xl p-6 shadow-[0_6px_0_#4ca957] border-4 border-popGreen"
+          >
             <div class="flex items-start justify-between">
-              <div class="w-16 h-16 rounded-2xl bg-emerald-100 flex items-center justify-center text-4xl mb-4 group-hover:scale-110 transition-transform">
+              <div
+                class="w-16 h-16 rounded-2xl bg-emerald-100 flex items-center justify-center text-4xl mb-4"
+              >
                 📖
               </div>
-              <span id="zukan-badge" class="bg-emerald-100 text-emerald-700 text-xs font-black px-3 py-1 rounded-full">
-                0 / 0 こ
-              </span>
+              <span
+                id="zukan-badge"
+                class="bg-emerald-100 text-emerald-700 text-xs font-black px-3 py-1 rounded-full"
+                >0 / 0 こ</span
+              >
             </div>
-            <h3 class="text-2xl font-black text-emerald-600 mb-2">ことばずかん</h3>
-            <p class="text-sm font-bold text-slate-600 leading-relaxed">
-              クイズで まなんだ ことばが たまっていくよ！カードを おして、いみや れいぶんを みてみよう。
+            <h3 class="text-2xl font-black text-emerald-600 mb-2">
+              ことばずかん
+            </h3>
+            <p class="text-sm font-bold text-slate-600">
+              まなんだ ことばが たまっていくよ！カードを おして
+              ふくしゅうしよう。
+            </p>
+          </button>
+        </div>
+
+        <div
+          class="bg-white/80 rounded-3xl p-4 sm:p-5 border-2 border-amber-200 flex flex-wrap items-center justify-between gap-4"
+        >
+          <div class="flex items-center gap-3">
+            <span class="text-3xl">🌟</span>
+            <div>
+              <p class="text-xs font-bold text-slate-500">いまの ランク</p>
+              <p id="rank-title" class="text-lg font-black text-popOrange">
+                ことばの たまご
+              </p>
+            </div>
+          </div>
+          <button
+            onclick="openResetModal()"
+            class="text-xs font-bold text-slate-400 hover:text-rose-500 underline"
+          >
+            きろくを さいしょからにする
+          </button>
+        </div>
+      </section>
+
+      <section id="view-quiz-select" class="hidden space-y-5 animate-pop-in">
+        <div class="flex items-center justify-between">
+          <h2 class="text-2xl font-black text-slate-700">
+            どの クイズで あそぶ？
+          </h2>
+          <button
+            onclick="navigate('home')"
+            class="pop-btn bg-white border-2 border-slate-200 px-4 py-2 rounded-2xl text-sm font-black"
+          >
+            ← もどる
+          </button>
+        </div>
+        <div
+          id="category-buttons"
+          class="grid grid-cols-1 sm:grid-cols-2 gap-4"
+        ></div>
+      </section>
+
+      <section id="view-quiz-play" class="hidden space-y-5 animate-pop-in">
+        <div class="flex items-center justify-between gap-3">
+          <button
+            onclick="navigate('home')"
+            class="text-sm font-black text-slate-500"
+          >
+            ✕ やめる
+          </button>
+          <div
+            class="flex-1 bg-white h-4 rounded-full overflow-hidden border-2 border-slate-200"
+          >
+            <div
+              id="quiz-progress-bar"
+              class="h-full bg-gradient-to-r from-popYellow to-popOrange transition-all duration-300"
+              style="width: 0%"
+            ></div>
+          </div>
+          <span id="quiz-counter" class="text-sm font-black text-popOrange"
+            >1 / 3</span
+          >
+        </div>
+        <div
+          class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-4 border-popYellow text-center space-y-6"
+        >
+          <div class="flex items-center justify-center gap-2">
+            <span
+              id="quiz-category-badge"
+              class="bg-amber-100 text-amber-700 text-xs font-black px-3 py-1 rounded-full"
+            ></span>
+            <span
+              id="quiz-level-badge"
+              class="bg-sky-100 text-sky-700 text-xs font-black px-3 py-1 rounded-full"
+            ></span>
+          </div>
+          <h2
+            id="quiz-question"
+            class="text-xl sm:text-3xl font-black text-slate-800"
+          ></h2>
+          <div
+            id="quiz-options"
+            class="grid grid-cols-1 gap-3 max-w-xl mx-auto"
+          ></div>
+          <div id="quiz-feedback" class="hidden pt-2 space-y-4">
+            <div id="feedback-box" class="rounded-2xl p-4 text-left border-2">
+              <p id="feedback-title" class="text-lg font-black mb-1"></p>
+              <p id="feedback-detail" class="text-sm font-bold"></p>
+              <p
+                id="feedback-example"
+                class="text-xs font-bold text-slate-600 mt-2 bg-white/70 p-2 rounded-xl"
+              ></p>
+            </div>
+            <button
+              onclick="nextQuestion()"
+              class="pop-btn px-10 py-3.5 rounded-2xl bg-popBlue text-white font-black text-lg shadow-[0_5px_0_#2b6cb0]"
+            >
+              つぎの もんだいへ ▶
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-quiz-result" class="hidden animate-pop-in">
+        <div
+          class="bg-white rounded-3xl p-6 sm:p-10 shadow-xl border-4 border-popOrange text-center space-y-6"
+        >
+          <div id="result-emoji" class="text-6xl">🎉</div>
+          <h2 id="result-title" class="text-3xl font-black text-popOrange"></h2>
+          <p id="result-summary" class="text-base font-bold text-slate-600"></p>
+          <div
+            class="inline-flex items-center gap-6 bg-amber-50 border-2 border-amber-200 rounded-3xl px-8 py-4"
+          >
+            <div>
+              <p class="text-xs font-bold text-slate-500">せいかい</p>
+              <p
+                id="result-correct"
+                class="text-3xl font-black text-emerald-600"
+              ></p>
+            </div>
+            <div class="w-0.5 h-10 bg-amber-200"></div>
+            <div>
+              <p class="text-xs font-bold text-slate-500">もらった ⭐</p>
+              <p
+                id="result-stars"
+                class="text-3xl font-black text-amber-500"
+              ></p>
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row justify-center gap-3">
+            <button
+              onclick="navigate('zukan')"
+              class="pop-btn px-6 py-3.5 rounded-2xl bg-popGreen text-white font-black shadow-[0_5px_0_#3d8c47]"
+            >
+              📖 ずかんを みる
+            </button>
+            <button
+              onclick="navigate('home')"
+              class="pop-btn px-6 py-3.5 rounded-2xl bg-popBlue text-white font-black shadow-[0_5px_0_#2b6cb0]"
+            >
+              🏠 ホームに もどる
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-zukan" class="hidden space-y-5 animate-pop-in">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-2xl font-black text-emerald-700">ことばずかん</h2>
+            <p class="text-xs font-bold text-slate-500">
+              カードを おすと いみと れいぶんが みられるよ！
             </p>
           </div>
-          <div class="mt-5 inline-flex items-center gap-1 text-emerald-600 font-black text-sm">
-            <span>ずかんを ひらく</span>
-            <span>→</span>
-          </div>
-        </button>
-      </div>
-
-      <div class="bg-white/80 rounded-3xl p-4 sm:p-5 border-2 border-amber-200 flex flex-wrap items-center justify-between gap-4">
-        <div class="flex items-center gap-3">
-          <span class="text-3xl">🌟</span>
-          <div>
-            <p class="text-xs font-bold text-slate-500">いまの ランク</p>
-            <p id="rank-title" class="text-lg font-black text-popOrange">ことばの たまご</p>
-          </div>
-        </div>
-        <button onclick="resetProgressModal()" class="text-xs font-bold text-slate-400 hover:text-rose-500 underline">
-          きろくを さいしょからにする
-        </button>
-      </div>
-    </section>
-
-    <!-- 2. クイズジャンル選択画面 -->
-    <section id="view-quiz-select" class="hidden space-y-5 animate-pop-in">
-      <div class="flex items-center justify-between">
-        <h2 class="text-2xl font-black text-slate-700">どの クイズで あそぶ？</h2>
-        <button onclick="navigate('home')" class="pop-btn bg-white border-2 border-slate-200 px-4 py-2 rounded-2xl text-sm font-black text-slate-600 shadow-sm">
-          ← もどる
-        </button>
-      </div>
-
-      <div id="category-buttons" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
-    </section>
-
-    <!-- 3. クイズプレイ画面 -->
-    <section id="view-quiz-play" class="hidden space-y-5 animate-pop-in">
-      <div class="flex items-center justify-between gap-3">
-        <button onclick="navigate('home')" class="text-sm font-black text-slate-500 hover:text-slate-700">
-          ✕ やめる
-        </button>
-        <div class="flex-1 bg-white h-4 rounded-full overflow-hidden border-2 border-slate-200 shadow-inner">
-          <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-popYellow to-popOrange transition-all duration-300" style="width: 0%;"></div>
-        </div>
-        <span id="quiz-counter" class="text-sm font-black text-popOrange whitespace-nowrap">1 / 3</span>
-      </div>
-
-      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-4 border-popYellow text-center space-y-6">
-        <div class="flex items-center justify-center gap-2 flex-wrap">
-          <span class="inline-block bg-amber-100 text-amber-700 text-xs font-black px-3 py-1 rounded-full" id="quiz-category-badge">
-            ジャンル
-          </span>
-          <span class="inline-block bg-sky-100 text-sky-700 text-xs font-black px-3 py-1 rounded-full" id="quiz-level-badge">
-            小1・2
-          </span>
-        </div>
-
-        <h2 id="quiz-question" class="text-xl sm:text-3xl font-black text-slate-800 leading-snug">
-          もんだいが ここに でるよ！
-        </h2>
-
-        <div id="quiz-options" class="grid grid-cols-1 gap-3 sm:gap-4 max-w-xl mx-auto"></div>
-
-        <div id="quiz-feedback" class="hidden pt-2 space-y-4">
-          <div id="feedback-box" class="rounded-2xl p-4 text-left border-2">
-            <p id="feedback-title" class="text-lg sm:text-xl font-black mb-1"></p>
-            <p id="feedback-detail" class="text-sm sm:text-base font-bold leading-relaxed"></p>
-            <p id="feedback-example" class="text-xs sm:text-sm font-bold text-slate-600 mt-2 bg-white/70 p-2 rounded-xl"></p>
-          </div>
-          <button id="next-question-btn" onclick="nextQuestion()"
-            class="pop-btn w-full sm:w-auto px-10 py-3.5 rounded-2xl bg-popBlue text-white font-black text-lg shadow-[0_5px_0_#2b6cb0]">
-            つぎの もんだいへ ▶
+          <button
+            onclick="navigate('home')"
+            class="pop-btn bg-white border-2 border-slate-200 px-4 py-2 rounded-2xl text-sm font-black"
+          >
+            ← もどる
           </button>
         </div>
-      </div>
-    </section>
+        <div id="zukan-filters" class="flex flex-wrap gap-2"></div>
+        <div
+          id="zukan-grid"
+          class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4"
+        ></div>
+      </section>
+    </main>
 
-    <!-- 4. クイズ結果画面 -->
-    <section id="view-quiz-result" class="hidden animate-pop-in">
-      <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-xl border-4 border-popOrange text-center space-y-6">
-        <div id="result-emoji" class="text-6xl sm:text-7xl animate-bounce">🎉</div>
-        <h2 id="result-title" class="text-3xl font-black text-popOrange">すごい！クリア！</h2>
-        <p id="result-summary" class="text-base sm:text-lg font-bold text-slate-600"></p>
-
-        <div class="inline-flex items-center gap-6 bg-amber-50 border-2 border-amber-200 rounded-3xl px-8 py-4">
-          <div>
-            <p class="text-xs font-bold text-slate-500">せいかい</p>
-            <p id="result-correct" class="text-2xl sm:text-3xl font-black text-emerald-600">0 / 0</p>
-          </div>
-          <div class="w-0.5 h-10 bg-amber-200"></div>
-          <div>
-            <p class="text-xs font-bold text-slate-500">もらった ⭐</p>
-            <p id="result-stars" class="text-2xl sm:text-3xl font-black text-amber-500">+0</p>
-          </div>
-        </div>
-
-        <div class="flex flex-col sm:flex-row justify-center gap-3 pt-2">
-          <button onclick="navigate('zukan')"
-            class="pop-btn px-6 py-3.5 rounded-2xl bg-popGreen text-white font-black text-base shadow-[0_5px_0_#3d8c47]">
-            📖 ずかんを みる
-          </button>
-          <button onclick="navigate('home')"
-            class="pop-btn px-6 py-3.5 rounded-2xl bg-popBlue text-white font-black text-base shadow-[0_5px_0_#2b6cb0]">
-            🏠 ホームに もどる
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. ことばずかん画面 -->
-    <section id="view-zukan" class="hidden space-y-5 animate-pop-in">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="text-2xl font-black text-emerald-700">ことばずかん</h2>
-          <p class="text-xs font-bold text-slate-500">あつめた カードを おすと、いみと れいぶんが みられるよ！</p>
-        </div>
-        <button onclick="navigate('home')" class="pop-btn bg-white border-2 border-slate-200 px-4 py-2 rounded-2xl text-sm font-black text-slate-600 shadow-sm">
-          ← もどる
+    <div
+      id="word-modal"
+      class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4"
+      onclick="closeWordModal()"
+    >
+      <div
+        class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-4 border-popGreen relative"
+        onclick="event.stopPropagation()"
+      >
+        <button
+          onclick="closeWordModal()"
+          class="absolute right-4 top-4 w-9 h-9 rounded-full bg-slate-100 font-black text-slate-500"
+        >
+          ✕
         </button>
-      </div>
-
-      <div id="zukan-filters" class="flex flex-wrap gap-2"></div>
-      <div id="zukan-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4"></div>
-    </section>
-
-  </main>
-
-  <!-- ずかん詳細モーダル -->
-  <div id="word-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4" onclick="closeWordModal()">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-4 border-popGreen animate-pop-in relative" onclick="event.stopPropagation()">
-      <button onclick="closeWordModal()" class="absolute right-4 top-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-slate-500">✕</button>
-      <div id="modal-icon" class="text-5xl text-center mb-2">🌟</div>
-      <div class="text-center mb-4">
-        <span id="modal-category" class="inline-block text-[11px] font-black px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 mb-1"></span>
-        <h3 id="modal-word" class="text-2xl sm:text-3xl font-black text-slate-800"></h3>
-        <p id="modal-reading" class="text-xs font-bold text-slate-400 mt-1"></p>
-      </div>
-      <div class="space-y-3">
-        <div class="bg-amber-50 rounded-2xl p-3.5 border border-amber-200">
-          <p class="text-[11px] font-black text-amber-600 mb-0.5">いみ</p>
-          <p id="modal-meaning" class="text-sm font-bold text-slate-700 leading-relaxed"></p>
+        <div id="modal-icon" class="text-5xl text-center mb-2"></div>
+        <div class="text-center mb-4">
+          <span
+            id="modal-category"
+            class="inline-block text-xs font-black px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 mb-1"
+          ></span>
+          <h3 id="modal-word" class="text-3xl font-black text-slate-800"></h3>
+          <p
+            id="modal-reading"
+            class="text-xs font-bold text-slate-400 mt-1"
+          ></p>
         </div>
-        <div class="bg-sky-50 rounded-2xl p-3.5 border border-sky-200">
-          <p class="text-[11px] font-black text-sky-600 mb-0.5">れいぶん</p>
-          <p id="modal-example" class="text-sm font-bold text-slate-700 leading-relaxed"></p>
+        <div class="space-y-3">
+          <div class="bg-amber-50 rounded-2xl p-3.5 border border-amber-200">
+            <p class="text-xs font-black text-amber-600 mb-0.5">いみ</p>
+            <p id="modal-meaning" class="text-sm font-bold text-slate-700"></p>
+          </div>
+          <div class="bg-sky-50 rounded-2xl p-3.5 border border-sky-200">
+            <p class="text-xs font-black text-sky-600 mb-0.5">れいぶん</p>
+            <p id="modal-example" class="text-sm font-bold text-slate-700"></p>
+          </div>
         </div>
-      </div>
-      <button onclick="closeWordModal()" class="pop-btn w-full mt-5 py-3 rounded-2xl bg-popGreen text-white font-black shadow-[0_4px_0_#3d8c47]">
-        とじる
-      </button>
-    </div>
-  </div>
-
-  <!-- リセット確認モーダル -->
-  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-4 border-rose-300 text-center space-y-4 animate-pop-in">
-      <div class="text-4xl">🤔</div>
-      <h3 class="text-xl font-black text-slate-800">きろくを けして いい？</h3>
-      <p class="text-sm font-bold text-slate-500">あつめた ⭐ や ずかんの カードが さいしょに もどるよ。</p>
-      <div class="flex gap-3">
-        <button onclick="closeResetModal()" class="pop-btn flex-1 py-2.5 rounded-2xl bg-slate-100 text-slate-600 font-black">やめる</button>
-        <button onclick="confirmReset()" class="pop-btn flex-1 py-2.5 rounded-2xl bg-rose-500 text-white font-black shadow-[0_4px_0_#be123c]">けす</button>
+        <button
+          onclick="closeWordModal()"
+          class="pop-btn w-full mt-5 py-3 rounded-2xl bg-popGreen text-white font-black"
+        >
+          とじる
+        </button>
       </div>
     </div>
-  </div>
 
-  <script>
-    const CATEGORY_META = {
-      こころ:   { icon: '💛', cardBorder: 'border-rose-300 shadow-[0_5px_0_#fda4af]', text: 'text-rose-700' },
-      くらし:   { icon: '🏠', cardBorder: 'border-sky-300 shadow-[0_5px_0_#7dd3fc]', text: 'text-sky-700' },
-      がっこう: { icon: '🏫', cardBorder: 'border-amber-300 shadow-[0_5px_0_#fcd34d]', text: 'text-amber-700' },
-      まなび:   { icon: '✏️', cardBorder: 'border-indigo-300 shadow-[0_5px_0_#a5b4fc]', text: 'text-indigo-700' },
-      しぜん:   { icon: '🌿', cardBorder: 'border-emerald-300 shadow-[0_5px_0_#6ee7b7]', text: 'text-emerald-700' },
-      daily:    { icon: '💬', cardBorder: 'border-sky-300 shadow-[0_5px_0_#7dd3fc]', text: 'text-sky-700' },
-      proverb:  { icon: '🦊', cardBorder: 'border-purple-300 shadow-[0_5px_0_#d8b4fe]', text: 'text-purple-700' },
-      animal:   { icon: '🐼', cardBorder: 'border-emerald-300 shadow-[0_5px_0_#6ee7b7]', text: 'text-emerald-700' }
-    };
+    <div
+      id="reset-modal"
+      class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4"
+    >
+      <div
+        class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-4 border-rose-300 text-center space-y-4"
+      >
+        <div class="text-4xl">🤔</div>
+        <h3 class="text-xl font-black">きろくを けして いい？</h3>
+        <div class="flex gap-3">
+          <button
+            onclick="closeResetModal()"
+            class="pop-btn flex-1 py-2.5 rounded-2xl bg-slate-100 font-black"
+          >
+            やめる
+          </button>
+          <button
+            onclick="confirmReset()"
+            class="pop-btn flex-1 py-2.5 rounded-2xl bg-rose-500 text-white font-black"
+          >
+            けす
+          </button>
+        </div>
+      </div>
+    </div>
 
-    const CHARACTERS = {
-      hakase: {
-        nameHtml: 'ことば<ruby>博士<rt>はかせ</rt></ruby>',
-        badgeClass: 'bg-sky-100 text-sky-700',
-        borderClass: 'border-popBlue',
-        svg: `
-          <svg viewBox="0 0 100 100" class="w-12 h-12 sm:w-14 sm:h-14">
-            <circle cx="50" cy="54" r="32" fill="#8B5A2B"/>
-            <ellipse cx="50" cy="64" rx="20" ry="18" fill="#F5DEB3"/>
-            <circle cx="38" cy="46" r="10" fill="#fff"/>
-            <circle cx="62" cy="46" r="10" fill="#fff"/>
-            <circle cx="38" cy="46" r="5" fill="#222"/>
-            <circle cx="62" cy="46" r="5" fill="#222"/>
-            <polygon points="46,53 54,53 50,62" fill="#FF8400"/>
-            <polygon points="22,26 50,14 78,26 50,36" fill="#2C3E50"/>
-            <line x1="78" y1="26" x2="78" y2="42" stroke="#FFD93D" stroke-width="3"/>
-            <circle cx="78" cy="43" r="3.5" fill="#FFD93D"/>
-          </svg>
-        `,
-        lines: [
-          'ふむふむ、いい ちょうしじゃな！あたらしい ことばを たくさん みつけよう！',
-          'わからない ことばは、「ことばずかん」で いつでも かくにん できるぞい。',
-          'ちりも つもれば やまとなる！まいにち すこしずつ がんばろうね。'
-        ]
-      },
-      oniisan: {
-        nameHtml: 'おしゃべりお<ruby>兄<rt>にい</rt></ruby>さん',
-        badgeClass: 'bg-orange-100 text-orange-700',
-        borderClass: 'border-popOrange',
-        svg: `
-          <svg viewBox="0 0 100 100"
+    <script>
+      const STORAGE_KEY = "kotoba_land_save_v1";
+      const CATEGORY_META = {
+        こころ: { icon: "💛", border: "border-rose-300" },
+        くらし: { icon: "🏠", border: "border-sky-300" },
+        がっこう: { icon: "🏫", border: "border-amber-300" },
+        まなび: { icon: "✏️", border: "border-indigo-300" },
+        しぜん: { icon: "🌿", border: "border-emerald-300" },
+      };
+      const CHARACTERS = {
+        hakase: {
+          nameHtml: "ことば<ruby>博士<rt>はかせ</rt></ruby>",
+          badgeClass: "bg-sky-100 text-sky-700",
+          borderClass: "border-popBlue",
+          svg: '<svg viewBox="0 0 100 100" class="w-12 h-12"><circle cx="50" cy="54" r="32" fill="#8B5A2B"/><circle cx="38" cy="46" r="8" fill="#fff"/><circle cx="62" cy="46" r="8" fill="#fff"/><circle cx="38" cy="46" r="4" fill="#222"/><circle cx="62" cy="46" r="4" fill="#222"/><polygon points="22,26 50,14 78,26 50,36" fill="#2C3E50"/></svg>',
+          lines: [
+            "あたらしい ことばを たくさん みつけよう！",
+            "ずかんで いつでも ふくしゅう できるぞい。",
+          ],
+        },
+        oniisan: {
+          nameHtml: "おしゃべりお<ruby>兄<rt>にい</rt></ruby>さん",
+          badgeClass: "bg-orange-100 text-orange-700",
+          borderClass: "border-popOrange",
+          svg: '<svg viewBox="0 0 100 100" class="w-12 h-12"><circle cx="50" cy="52" r="34" fill="#FFD93D"/><circle cx="37" cy="46" r="6" fill="#222"/><circle cx="63" cy="46" r="6" fill="#222"/><path d="M34 62 Q50 76 66 62" stroke="#222" stroke-width="5" fill="none" stroke-linecap="round"/></svg>',
+          lines: [
+            "そのちょうし！3もん れんぞく せいかいを ねらおう！",
+            "わからなくても OK、いっしょに おぼえよう！",
+          ],
+        },
+      };
+
+      let words = [];
+      let soundEnabled = true;
+      let charKey = "hakase";
+      let charLineIdx = 0;
+      let zukanFilter = "all";
+      let state = { stars: 0, score: 0, learnedIds: [] };
+      let quiz = {
+        mode: "challenge",
+        questions: [],
+        index: 0,
+        correctCount: 0,
+        answered: false,
+      };
+
+      function loadSave() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) state = { ...state, ...JSON.parse(raw) };
+        } catch (_) {}
+      }
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+      }
+      function playTone(type) {
+        if (!soundEnabled || typeof Tone === "undefined") return;
+        try {
+          Tone.start();
+          const synth = new Tone.Synth().toDestination();
+          if (type === "ok") {
+            synth.triggerAttackRelease("C5", "0.12");
+            setTimeout(() => synth.triggerAttackRelease("G5", "0.18"), 110);
+          }
+          if (type === "ng") {
+            synth.triggerAttackRelease("A3", "0.2");
+          }
+        } catch (_) {}
+      }
+      function toggleSound() {
+        soundEnabled = !soundEnabled;
+        document.getElementById("sound-toggle").textContent = soundEnabled
+          ? "🔊"
+          : "🔇";
+      }
+      function renderCharacter() {
+        const c = CHARACTERS[charKey];
+        const avatar = document.getElementById("char-avatar");
+        avatar.className = `flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border-4 ${c.borderClass} shadow-md flex items-center justify-center animate-floaty cursor-pointer`;
+        avatar.innerHTML = c.svg;
+        const badge = document.getElementById("char-name");
+        badge.className = `text-xs sm:text-sm font-black px-2.5 py-0.5 rounded-full ${c.badgeClass}`;
+        badge.innerHTML = c.nameHtml;
+        document.getElementById("char-message").textContent =
+          c.lines[charLineIdx % c.lines.length];
+      }
+      function switchCharacter() {
+        charKey = charKey === "hakase" ? "oniisan" : "hakase";
+        charLineIdx = 0;
+        renderCharacter();
+      }
+      function pokeCharacter() {
+        charLineIdx += 1;
+        renderCharacter();
+      }
+      function updateHeader() {
+        document.getElementById("header-stars").textContent = state.stars;
+        document.getElementById("header-score").textContent =
+          `${state.score}てん`;
+        document.getElementById("zukan-badge").textContent =
+          `${state.learnedIds.length} / ${words.length} こ`;
+        const rank =
+          state.stars >= 30
+            ? "ことばマスター"
+            : state.stars >= 15
+              ? "ことばたんてい"
+              : state.stars >= 5
+                ? "ことばの わかば"
+                : "ことばの たまご";
+        document.getElementById("rank-title").textContent = rank;
+      }
+      function navigate(view) {
+        ["home", "quiz-select", "quiz-play", "quiz-result", "zukan"].forEach(
+          (id) => {
+            document
+              .getElementById(`view-${id}`)
+              .classList.toggle("hidden", id !== view);
+          },
+        );
+        if (view === "quiz-select") renderCategoryButtons();
+        if (view === "zukan") renderZukan();
+        updateHeader();
+      }
+      function renderCategoryButtons() {
+        const cats = [...new Set(words.map((w) => w.category))];
+        const wrap = document.getElementById("category-buttons");
+        wrap.innerHTML = cats
+          .map((cat) => {
+            const meta = CATEGORY_META[cat] || {
+              icon: "📘",
+              border: "border-slate-300",
+            };
+            return `<button onclick="startQuiz('${cat}')" class="pop-btn bg-white rounded-3xl p-5 border-4 ${meta.border} text-left flex items-center gap-4">
+          <span class="text-4xl">${meta.icon}</span>
+          <div><p class="text-xl font-black">${cat}</p><p class="text-xs font-bold text-slate-500">3もん クイズ</p></div>
+        </button>`;
+          })
+          .join("");
+      }
+      function startQuiz(mode) {
+        const pool =
+          mode === "challenge"
+            ? [...words]
+            : words.filter((w) => w.category === mode);
+        pool.sort(() => Math.random() - 0.5);
+        quiz = {
+          mode,
+          questions: pool.slice(0, Math.min(3, pool.length)),
+          index: 0,
+          correctCount: 0,
+          answered: false,
+        };
+        navigate("quiz-play");
+        renderQuestion();
+      }
+      function renderQuestion() {
+        const q = quiz.questions[quiz.index];
+        quiz.answered = false;
+        document.getElementById("quiz-counter").textContent =
+          `${quiz.index + 1} / ${quiz.questions.length}`;
+        document.getElementById("quiz-progress-bar").style.width =
+          `${(quiz.index / quiz.questions.length) * 100}%`;
+        document.getElementById("quiz-category-badge").textContent = q.category;
+        document.getElementById("quiz-level-badge").textContent =
+          `小${q.level}`;
+        document.getElementById("quiz-question").textContent =
+          `「${q.meaning}」に あてはまる ことばは どれ？`;
+        document.getElementById("quiz-feedback").classList.add("hidden");
+
+        const opts = document.getElementById("quiz-options");
+        opts.innerHTML = q.choices
+          .map(
+            (choice, idx) => `
+        <button onclick="selectAnswer(${idx})" class="pop-btn w-full py-4 px-5 rounded-2xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 font-black text-lg text-slate-800">${choice}</button>
+      `,
+          )
+          .join("");
+      }
+      function selectAnswer(idx) {
+        if (quiz.answered) return;
+        quiz.answered = true;
+        const q = quiz.questions[quiz.index];
+        const ok = idx === q.answerIndex;
+        const buttons = [...document.getElementById("quiz-options").children];
+        buttons.forEach((btn, i) => {
+          btn.disabled = true;
+          if (i === q.answerIndex)
+            btn.className =
+              "w-full py-4 px-5 rounded-2xl bg-emerald-100 border-4 border-emerald-500 font-black text-lg text-emerald-800";
+          else if (i === idx)
+            btn.className =
+              "w-full py-4 px-5 rounded-2xl bg-rose-100 border-4 border-rose-400 font-black text-lg text-rose-800";
+        });
+
+        const box = document.getElementById("feedback-box");
+        if (ok) {
+          quiz.correctCount += 1;
+          state.score += 10;
+          if (!state.learnedIds.includes(q.id)) state.learnedIds.push(q.id);
+          playTone("ok");
+          box.className =
+            "rounded-2xl p-4 text-left border-2 bg-emerald-50 border-emerald-300 text-emerald-900";
+          document.getElementById("feedback-title").textContent =
+            "⭕ せいかい！ずかんに とうろく！";
+        } else {
+          playTone("ng");
+          box.className =
+            "rounded-2xl p-4 text-left border-2 bg-rose-50 border-rose-300 text-rose-900";
+          document.getElementById("feedback-title").textContent =
+            `❌ ざんねん！せいかいは「${q.choices[q.answerIndex]}」`;
+        }
+        document.getElementById("feedback-detail").textContent =
+          `${q.kanji}（${q.word}）：${q.meaning}`;
+        document.getElementById("feedback-example").textContent =
+          `れい：${q.example}`;
+        document.getElementById("quiz-feedback").classList.remove("hidden");
+        saveState();
+        updateHeader();
+      }
+      function nextQuestion() {
+        quiz.index += 1;
+        if (quiz.index < quiz.questions.length) {
+          renderQuestion();
+        } else {
+          showResult();
+        }
+      }
+      function showResult() {
+        const total = quiz.questions.length;
+        const allOk = total > 0 && quiz.correctCount === total;
+        const earnedStars =
+          quiz.correctCount + (allOk && quiz.mode === "challenge" ? 5 : 0);
+        state.stars += earnedStars;
+        saveState();
+
+        document.getElementById("result-emoji").textContent = allOk
+          ? "🏆"
+          : "🎉";
+        document.getElementById("result-title").textContent = allOk
+          ? "ぜんもん せいかい！"
+          : "おつかれさま！";
+        document.getElementById("result-summary").textContent = allOk
+          ? "チャレンジ ボーナスで ⭐+5 もらえたよ！"
+          : "ずかんで まなんだ ことばを みてみよう！";
+        document.getElementById("result-correct").textContent =
+          `${quiz.correctCount} / ${total}`;
+        document.getElementById("result-stars").textContent = `+${earnedStars}`;
+        if (allOk) spawnConfetti();
+        navigate("quiz-result");
+      }
+      function spawnConfetti() {
+        const layer = document.getElementById("confetti-layer");
+        const colors = ["#FFD93D", "#FF6B9D", "#4D96FF", "#6BCB77", "#FF8400"];
+        for (let i = 0; i < 24; i++) {
+          const el = document.createElement("div");
+          el.className = "confetti-piece";
+          el.style.left = `${Math.random() * 100}vw`;
+          el.style.background = colors[i % colors.length];
+          el.style.animationDelay = `${Math.random() * 0.4}s`;
+          layer.appendChild(el);
+          setTimeout(() => el.remove(), 2300);
+        }
+      }
+      function renderZukan() {
+        const cats = ["all", ...new Set(words.map((w) => w.category))];
+        document.getElementById("zukan-filters").innerHTML = cats
+          .map((c) => {
+            const active = zukanFilter === c;
+            return `<button onclick="setZukanFilter('${c}')" class="px-3.5 py-1.5 rounded-full text-xs font-black border-2 ${active ? "bg-emerald-500 text-white border-emerald-600" : "bg-white text-slate-600 border-slate-200"}">${c === "all" ? "ぜんぶ" : c}</button>`;
+          })
+          .join("");
+
+        const list =
+          zukanFilter === "all"
+            ? words
+            : words.filter((w) => w.category === zukanFilter);
+        document.getElementById("zukan-grid").innerHTML = list
+          .map((w) => {
+            const learned = state.learnedIds.includes(w.id);
+            const meta = CATEGORY_META[w.category] || {
+              icon: "📘",
+              border: "border-slate-200",
+            };
+            return `<button onclick="openWordModal('${w.id}')" class="rounded-2xl p-4 border-4 text-left ${learned ? `bg-white ${meta.border}` : "bg-slate-100 border-slate-200 opacity-75"}">
+          <div class="text-2xl mb-1">${learned ? meta.icon : "🔒"}</div>
+          <p class="font-black text-base">${learned ? w.word : "？？？"}</p>
+          <p class="text-[11px] font-bold text-slate-400">${w.category}</p>
+        </button>`;
+          })
+          .join("");
+      }
+      function setZukanFilter(c) {
+        zukanFilter = c;
+        renderZukan();
+      }
+      function openWordModal(id) {
+        const w = words.find((x) => x.id === id);
+        if (!w) return;
+        const learned = state.learnedIds.includes(w.id);
+        const meta = CATEGORY_META[w.category] || { icon: "📘" };
+        document.getElementById("modal-icon").textContent = learned
+          ? meta.icon
+          : "🔒";
+        document.getElementById("modal-category").textContent = w.category;
+        document.getElementById("modal-word").textContent = learned
+          ? `${w.kanji}（${w.word}）`
+          : "まだ みはっけん";
+        document.getElementById("modal-reading").textContent = learned
+          ? `小${w.level} ことば`
+          : "クイズで せいかいすると かいほう！";
+        document.getElementById("modal-meaning").textContent = learned
+          ? w.meaning
+          : "？？？";
+        document.getElementById("modal-example").textContent = learned
+          ? w.example
+          : "？？？";
+        const modal = document.getElementById("word-modal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+      function closeWordModal() {
+        const modal = document.getElementById("word-modal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+      function openResetModal() {
+        const modal = document.getElementById("reset-modal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+      function closeResetModal() {
+        const modal = document.getElementById("reset-modal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+      function confirmReset() {
+        state = { stars: 0, score: 0, learnedIds: [] };
+        saveState();
+        closeResetModal();
+        updateHeader();
+        renderZukan();
+      }
+
+      async function init() {
+        loadSave();
+        renderCharacter();
+        try {
+          const res = await fetch("./words.json", { cache: "no-store" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          words = await res.json();
+        } catch (_) {
+          document.getElementById("load-error").classList.remove("hidden");
+          words = [
+            {
+              id: "w001",
+              word: "かんしゃ",
+              kanji: "感謝",
+              level: 2,
+              category: "こころ",
+              meaning: "「ありがとう」と、ありがたいと思うきもち。",
+              example:
+                "おてつだいをしてくれた友だちに、かんしゃの気もちをつたえた。",
+              choices: ["かんしゃ", "こうかい", "まんぞく"],
+              answerIndex: 0,
+            },
+            {
+              id: "w002",
+              word: "やくそく",
+              kanji: "約束",
+              level: 1,
+              category: "くらし",
+              meaning: "人と人のあいだで、こうしようと決めたこと。",
+              example: "かえったらすぐ手をあらうという、やくそくをまもった。",
+              choices: ["じゅんび", "やくそく", "そうだん"],
+              answerIndex: 1,
+            },
+            {
+              id: "w003",
+              word: "せいちょう",
+              kanji: "成長",
+              level: 2,
+              category: "しぜん",
+              meaning:
+                "からだや力、できることが大きくなったり進んだりすること。",
+              example: "あさがおがぐんぐんのびて、せいちょうをかんじた。",
+              choices: ["とうちゃく", "せいちょう", "へんか"],
+              answerIndex: 1,
+            },
+          ];
+        }
+        updateHeader();
+        navigate("home");
+      }
+      init();
+    </script>
+  </body>
+</html>
