@@ -816,7 +816,7 @@
     </div>
 
     <script>
-      const STORAGE_KEY = "kotoba_land_save_v8";
+      const STORAGE_KEY = "kotoba_land_save_v9";
       const WORDS_JSON_URL = "./words.json";
 
       const CATEGORY_META = {
@@ -1025,6 +1025,8 @@
       let currentModalWord = null;
 
       let speakTimer = null;
+      let toneReady = false;
+      let toneSynth = null;
       let isSpeaking = false;
       let activeSpeakKey = null;
 
@@ -1066,16 +1068,23 @@
       function playTone(type) {
         if (!state.soundEnabled || typeof Tone === "undefined") return;
         try {
-          Tone.start();
-          const synth = new Tone.Synth().toDestination();
+          if (!toneSynth) toneSynth = new Tone.Synth().toDestination();
+          if (!toneReady && Tone.context.state !== "running") {
+            Tone.start()
+              .then(() => {
+                toneReady = true;
+              })
+              .catch(() => {});
+          }
+          const now = Tone.now();
           if (type === "ok") {
-            synth.triggerAttackRelease("C5", "0.12");
-            setTimeout(() => synth.triggerAttackRelease("G5", "0.18"), 110);
+            toneSynth.triggerAttackRelease("C5", "0.1", now);
+            toneSynth.triggerAttackRelease("G5", "0.15", now + 0.11);
           } else if (type === "ng") {
-            synth.triggerAttackRelease("A3", "0.2");
+            toneSynth.triggerAttackRelease("A3", "0.18", now);
           } else if (type === "buy") {
-            synth.triggerAttackRelease("E5", "0.09");
-            setTimeout(() => synth.triggerAttackRelease("A5", "0.15"), 90);
+            toneSynth.triggerAttackRelease("E5", "0.09", now);
+            toneSynth.triggerAttackRelease("A5", "0.14", now + 0.09);
           }
         } catch (_) {}
       }
@@ -1135,7 +1144,10 @@
         updateSpeakButtons();
       }
 
-      function speakText(text, { fallbackTone = null, key = null } = {}) {
+      function speakText(
+        text,
+        { fallbackTone = null, key = null, delayMs = 60 } = {},
+      ) {
         if (!state.soundEnabled || !text) return;
 
         if (isSpeaking && key && activeSpeakKey === key) {
@@ -1179,7 +1191,7 @@
             };
 
             window.speechSynthesis.speak(utter);
-          }, 60);
+          }, delayMs);
         } catch (_) {
           if (fallbackTone) playTone(fallbackTone);
         }
@@ -1503,7 +1515,8 @@
         fb.scrollIntoView({ behavior: "smooth", block: "nearest" });
         saveState();
         updateHeader();
-        speakText(charMsg, { key: "char" });
+        // ピンポン♪等の効果音と重なって読み上げが消えるのを防ぐため少し遅らせる
+        speakText(charMsg, { key: "char", delayMs: 280 });
       }
 
       function nextQuestion() {
@@ -1544,7 +1557,7 @@
           ? "かんぺきだ〜！すごいぞ！"
           : "おつかれさま！また あそぼうね！";
         setCharMessage(endMsg, allOk ? "happy" : "normal");
-        speakText(endMsg, { key: "char" });
+        speakText(endMsg, { key: "char", delayMs: 140 });
       }
 
       function spawnConfetti() {
@@ -1698,7 +1711,8 @@
         updateHeader();
         renderShop();
         setCharMessage(msg, "happy");
-        speakText(msg, { fallbackTone: "buy", key: "char" });
+        playTone("buy");
+        speakText(msg, { key: "char", delayMs: 220 });
       }
 
       function equipItem(id) {
@@ -1711,7 +1725,8 @@
           : "きせかえたよ！";
         renderShop();
         setCharMessage(msg, "happy");
-        speakText(msg, { fallbackTone: "buy", key: "char" });
+        playTone("buy");
+        speakText(msg, { key: "char", delayMs: 220 });
       }
 
       function openResetModal() {
