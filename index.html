@@ -269,6 +269,7 @@
               キャラをかえる
             </button>
             <button
+              id="speak-char-btn"
               onclick="speakCurrentCharLine()"
               class="ml-auto text-xs font-black px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100"
             >
@@ -464,6 +465,7 @@
               >小1</span
             >
             <button
+              id="speak-question-btn"
               onclick="speakCurrentQuestion()"
               class="inline-flex items-center gap-1 bg-sky-50 border-2 border-sky-200 text-sky-700 text-xs font-black px-3 py-1 rounded-full hover:bg-sky-100"
             >
@@ -488,6 +490,7 @@
                   class="text-lg sm:text-xl font-black"
                 ></p>
                 <button
+                  id="speak-feedback-btn"
                   onclick="speakCurrentFeedback()"
                   class="text-xs font-black px-3 py-1 rounded-full bg-white/80 border border-slate-200 hover:bg-white"
                 >
@@ -851,7 +854,10 @@
       let charLineIdx = 0;
       let zukanFilter = "all";
       let currentModalWord = null;
+
       let speakTimer = null;
+      let isSpeaking = false;
+      let activeSpeakKey = null;
 
       let state = {
         stars: 0,
@@ -920,17 +926,62 @@
         return jaVoices[0];
       }
 
-      function speakText(text, { fallbackTone = null } = {}) {
+      function updateSpeakButtons() {
+        const charBtn = document.getElementById("speak-char-btn");
+        const qBtn = document.getElementById("speak-question-btn");
+        const fBtn = document.getElementById("speak-feedback-btn");
+        const mBtn = document.getElementById("modal-speak-btn");
+        if (charBtn)
+          charBtn.textContent =
+            isSpeaking && activeSpeakKey === "char" ? "⏹ とめる" : "🔊 きく";
+        if (qBtn)
+          qBtn.textContent =
+            isSpeaking && activeSpeakKey === "question"
+              ? "⏹ とめる"
+              : "🔊 もんだいを きく";
+        if (fBtn)
+          fBtn.textContent =
+            isSpeaking && activeSpeakKey === "feedback"
+              ? "⏹ とめる"
+              : "🔊 よみあげ";
+        if (mBtn)
+          mBtn.textContent =
+            isSpeaking && activeSpeakKey === "modal" ? "⏹ とめる" : "🔊 きく";
+      }
+
+      function stopSpeech() {
+        clearTimeout(speakTimer);
+        speakTimer = null;
+        isSpeaking = false;
+        activeSpeakKey = null;
+        if ("speechSynthesis" in window) {
+          try {
+            window.speechSynthesis.cancel();
+          } catch (_) {}
+        }
+        updateSpeakButtons();
+      }
+
+      function speakText(text, { fallbackTone = null, key = null } = {}) {
         if (!soundEnabled || !text) return;
-        if (!("speechSynthesis" in window)) {
-          if (fallbackTone) playTone(fallbackTone);
-          document.getElementById("voice-notice").classList.remove("hidden");
-          document.getElementById("voice-notice").classList.add("flex");
+
+        // 同じボタンをもう一度押したら停止する
+        if (isSpeaking && key && activeSpeakKey === key) {
+          stopSpeech();
           return;
         }
+
+        stopSpeech();
+
+        if (!("speechSynthesis" in window)) {
+          if (fallbackTone) playTone(fallbackTone);
+          const notice = document.getElementById("voice-notice");
+          notice.classList.remove("hidden");
+          notice.classList.add("flex");
+          return;
+        }
+
         try {
-          window.speechSynthesis.cancel();
-          clearTimeout(speakTimer);
           speakTimer = setTimeout(() => {
             const utter = new SpeechSynthesisUtterance(text);
             utter.lang = "ja-JP";
@@ -938,13 +989,27 @@
             utter.pitch = 1.0;
             const voice = pickJapaneseVoice();
             if (voice) utter.voice = voice;
-            utter.onerror = () => {
-              if (fallbackTone) playTone(fallbackTone);
-              document
-                .getElementById("voice-notice")
-                .classList.remove("hidden");
-              document.getElementById("voice-notice").classList.add("flex");
+
+            utter.onstart = () => {
+              isSpeaking = true;
+              activeSpeakKey = key;
+              updateSpeakButtons();
             };
+            utter.onend = () => {
+              isSpeaking = false;
+              activeSpeakKey = null;
+              updateSpeakButtons();
+            };
+            utter.onerror = () => {
+              isSpeaking = false;
+              activeSpeakKey = null;
+              updateSpeakButtons();
+              if (fallbackTone) playTone(fallbackTone);
+              const notice = document.getElementById("voice-notice");
+              notice.classList.remove("hidden");
+              notice.classList.add("flex");
+            };
+
             window.speechSynthesis.speak(utter);
           }, 60);
         } catch (_) {
@@ -957,8 +1022,8 @@
         document.getElementById("sound-toggle").textContent = soundEnabled
           ? "🔊"
           : "🔇";
-        if (!soundEnabled && "speechSynthesis" in window) {
-          window.speechSynthesis.cancel();
+        if (!soundEnabled) {
+          stopSpeech();
         }
       }
 
@@ -989,6 +1054,7 @@
       }
 
       function switchCharacter() {
+        stopSpeech();
         charKey = charKey === "dorobou" ? "hakase" : "dorobou";
         charLineIdx = 0;
         renderCharacter();
@@ -1001,7 +1067,9 @@
       }
 
       function speakCurrentCharLine() {
-        speakText(document.getElementById("char-message").textContent);
+        speakText(document.getElementById("char-message").textContent, {
+          key: "char",
+        });
       }
 
       function updateHeader() {
@@ -1022,6 +1090,7 @@
       }
 
       function navigate(view) {
+        stopSpeech();
         [
           "home",
           "quiz-select",
@@ -1104,17 +1173,21 @@
           )
           .join("");
 
-        speakText(questionText);
+        speakText(questionText, { key: "question" });
       }
 
       function speakCurrentQuestion() {
-        speakText(document.getElementById("quiz-question").textContent);
+        speakText(document.getElementById("quiz-question").textContent, {
+          key: "question",
+        });
       }
 
       function speakCurrentFeedback() {
         const q = quiz.questions[quiz.index];
         if (!q) return;
-        speakText(`${q.word}。${q.meaning}。たとえば、${q.example}`);
+        speakText(`${q.word}。${q.meaning}。たとえば、${q.example}`, {
+          key: "feedback",
+        });
       }
 
       function selectAnswer(idx) {
@@ -1164,6 +1237,7 @@
       }
 
       function nextQuestion() {
+        stopSpeech();
         quiz.index += 1;
         if (quiz.index < quiz.questions.length) {
           renderQuestion();
@@ -1281,10 +1355,12 @@
         if (!currentModalWord) return;
         speakText(
           `${currentModalWord.word}。${currentModalWord.meaning}。たとえば、${currentModalWord.example}`,
+          { key: "modal" },
         );
       }
 
       function closeWordModal() {
+        stopSpeech();
         const modal = document.getElementById("word-modal");
         modal.classList.add("hidden");
         modal.classList.remove("flex");
@@ -1334,7 +1410,7 @@
         updateHeader();
         renderCharacter();
         renderShop();
-        speakText(msg, { fallbackTone: "buy" });
+        speakText(msg, { fallbackTone: "buy", key: "char" });
       }
 
       function equipItem(id) {
@@ -1348,10 +1424,11 @@
         setCharMessage(msg);
         renderCharacter();
         renderShop();
-        speakText(msg, { fallbackTone: "buy" });
+        speakText(msg, { fallbackTone: "buy", key: "char" });
       }
 
       function openResetModal() {
+        stopSpeech();
         const modal = document.getElementById("reset-modal");
         modal.classList.remove("hidden");
         modal.classList.add("flex");
@@ -1364,6 +1441,7 @@
       }
 
       function confirmReset() {
+        stopSpeech();
         state = {
           stars: 0,
           score: 0,
@@ -1391,6 +1469,7 @@
       async function init() {
         loadSave();
         renderCharacter();
+        window.addEventListener("pagehide", stopSpeech);
         if ("speechSynthesis" in window) {
           window.speechSynthesis.getVoices();
           window.speechSynthesis.addEventListener(
