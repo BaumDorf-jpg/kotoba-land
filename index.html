@@ -816,7 +816,7 @@
     </div>
 
     <script>
-      const STORAGE_KEY = "kotoba_land_save_v7";
+      const STORAGE_KEY = "kotoba_land_save_v8";
       const WORDS_JSON_URL = "./words.json";
 
       const CATEGORY_META = {
@@ -824,26 +824,40 @@
           icon: "💛",
           cardBorder: "border-rose-300 shadow-[0_5px_0_#fda4af]",
           text: "text-rose-700",
+          filterActive: "bg-rose-500 text-white border-rose-600",
+          filterIdle:
+            "bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100",
         },
         くらし: {
           icon: "🏠",
           cardBorder: "border-sky-300 shadow-[0_5px_0_#7dd3fc]",
           text: "text-sky-700",
+          filterActive: "bg-sky-500 text-white border-sky-600",
+          filterIdle: "bg-sky-50 text-sky-700 border-sky-200 hover:bg-sky-100",
         },
         がっこう: {
           icon: "🏫",
           cardBorder: "border-amber-300 shadow-[0_5px_0_#fcd34d]",
           text: "text-amber-700",
+          filterActive: "bg-amber-500 text-white border-amber-600",
+          filterIdle:
+            "bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100",
         },
         まなび: {
           icon: "✏️",
           cardBorder: "border-indigo-300 shadow-[0_5px_0_#a5b4fc]",
           text: "text-indigo-700",
+          filterActive: "bg-indigo-500 text-white border-indigo-600",
+          filterIdle:
+            "bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100",
         },
         しぜん: {
           icon: "🌿",
           cardBorder: "border-emerald-300 shadow-[0_5px_0_#6ee7b7]",
           text: "text-emerald-700",
+          filterActive: "bg-emerald-500 text-white border-emerald-600",
+          filterIdle:
+            "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100",
         },
       };
 
@@ -851,7 +865,7 @@
         {
           id: "none",
           name: "そのまま",
-          icon: "🦝",
+          icon: "🎭",
           cost: 0,
           desc: "いつもの すがた",
         },
@@ -901,7 +915,6 @@
         `
             : mood === "sad"
               ? `
-          <!-- 眉毛は描かず、笑顔の逆（下に凹んだ曲線）でしょんぼり表現 -->
           <path d="M32 51 Q38 58 44 51" stroke="#FFF7D6" stroke-width="3.2" fill="none" stroke-linecap="round"/>
           <path d="M56 51 Q62 58 68 51" stroke="#FFF7D6" stroke-width="3.2" fill="none" stroke-linecap="round"/>
         `
@@ -941,7 +954,6 @@
       }
 
       function renderHakaseSvg(mood) {
-        // ふくろうのくちばしは表情によらず固定
         const beak = `<polygon points="46,53 54,53 50,62" fill="#FF8400"/>`;
 
         const eyes =
@@ -1005,7 +1017,6 @@
       };
 
       let words = [];
-      let soundEnabled = true;
       let charKey = "dorobou";
       let charMood = "normal";
       let charLineIdx = 0;
@@ -1023,6 +1034,7 @@
         learnedIds: [],
         ownedItems: ["none"],
         equippedItem: "none",
+        soundEnabled: true,
       };
 
       let quiz = {
@@ -1030,6 +1042,7 @@
         questions: [],
         index: 0,
         correctCount: 0,
+        streak: 0,
         answered: false,
       };
 
@@ -1039,6 +1052,8 @@
           if (raw) state = { ...state, ...JSON.parse(raw) };
           if (!Array.isArray(state.ownedItems)) state.ownedItems = ["none"];
           if (!state.ownedItems.includes("none")) state.ownedItems.push("none");
+          if (typeof state.soundEnabled !== "boolean")
+            state.soundEnabled = true;
         } catch (_) {}
       }
 
@@ -1049,7 +1064,7 @@
       }
 
       function playTone(type) {
-        if (!soundEnabled || typeof Tone === "undefined") return;
+        if (!state.soundEnabled || typeof Tone === "undefined") return;
         try {
           Tone.start();
           const synth = new Tone.Synth().toDestination();
@@ -1121,7 +1136,7 @@
       }
 
       function speakText(text, { fallbackTone = null, key = null } = {}) {
-        if (!soundEnabled || !text) return;
+        if (!state.soundEnabled || !text) return;
 
         if (isSpeaking && key && activeSpeakKey === key) {
           stopSpeech();
@@ -1170,12 +1185,16 @@
         }
       }
 
+      function syncSoundToggleUI() {
+        const btn = document.getElementById("sound-toggle");
+        if (btn) btn.textContent = state.soundEnabled ? "🔊" : "🔇";
+      }
+
       function toggleSound() {
-        soundEnabled = !soundEnabled;
-        document.getElementById("sound-toggle").textContent = soundEnabled
-          ? "🔊"
-          : "🔇";
-        if (!soundEnabled) stopSpeech();
+        state.soundEnabled = !state.soundEnabled;
+        saveState();
+        syncSoundToggleUI();
+        if (!state.soundEnabled) stopSpeech();
       }
 
       function renderCharacter(updateLine = true) {
@@ -1314,6 +1333,35 @@
         };
       }
 
+      function buildIntroLine(q, index, streak) {
+        const isDorobou = charKey === "dorobou";
+        if (streak >= 2) {
+          return isDorobou
+            ? `${streak}もん れんぞく せいかい！つぎも いただきだぞ〜！`
+            : `おっ、${streak}もん れんぞく せいかいじゃな！この ちょうしじゃ！`;
+        }
+        const categoryHints = {
+          こころ: isDorobou
+            ? "きもちの ことばだぞ。よく 考えてみてね！"
+            : "こころの ようすを あらわす ことばじゃな。",
+          くらし: isDorobou
+            ? "まいにちの せいかつで つかう ことばだ！"
+            : "おうちや まちの くらしに まつわる もんだいじゃ。",
+          がっこう: isDorobou
+            ? "がっこうの じかんを おもいだしてみよう！"
+            : "がっこうでの できごとを おもいうかべてみよう。",
+          まなび: isDorobou
+            ? "べんきょうの ヒントが かくれてるかも？"
+            : "まなびに まつわる ことばじゃな。",
+          しぜん: isDorobou
+            ? "そらの いろや いきものを おもいだそう！"
+            : "しぜんの ようすを よく 思いだすのじゃ。",
+        };
+        const hint = categoryHints[q.category] || "じっくり 考えてみよう！";
+        const typeLabel = q.qType === "fill" ? "あなうめ" : "いみえらび";
+        return `${index + 1}もんめは ${typeLabel}！${hint}`;
+      }
+
       function renderCategoryButtons() {
         const cats = [...new Set(words.map((w) => w.category))];
         document.getElementById("category-buttons").innerHTML = cats
@@ -1346,7 +1394,14 @@
         const questions = picked.map((w) =>
           buildQuestionItem(w, mode === "challenge" ? "mixed" : null),
         );
-        quiz = { mode, questions, index: 0, correctCount: 0, answered: false };
+        quiz = {
+          mode,
+          questions,
+          index: 0,
+          correctCount: 0,
+          streak: 0,
+          answered: false,
+        };
         navigate("quiz-play");
         renderQuestion();
       }
@@ -1376,7 +1431,9 @@
           )
           .join("");
 
-        speakText(q.speechText, { key: "question" });
+        const introMsg = buildIntroLine(q, quiz.index, quiz.streak);
+        setCharMessage(introMsg, "normal");
+        speakText(introMsg, { key: "char" });
       }
 
       function speakCurrentQuestion() {
@@ -1411,8 +1468,10 @@
         });
 
         const box = document.getElementById("feedback-box");
+        let charMsg = "";
         if (ok) {
           quiz.correctCount += 1;
+          quiz.streak += 1;
           state.score += 10;
           if (!state.learnedIds.includes(q.id)) state.learnedIds.push(q.id);
           playTone("ok");
@@ -1420,14 +1479,20 @@
             "rounded-2xl px-4 py-2.5 text-left border-2 bg-emerald-50 border-emerald-300 text-emerald-900";
           document.getElementById("feedback-title").textContent =
             "⭕ せいかい！ずかんに ゲット！";
-          setCharMessage(`おおっ！「${q.word}」を いただいたぞ〜！`, "happy");
+          charMsg =
+            quiz.streak >= 2
+              ? `すごいっ！${quiz.streak}もん れんぞく せいかい！「${q.word}」を いただいたぞ〜！`
+              : `おおっ！「${q.word}」を いただいたぞ〜！`;
+          setCharMessage(charMsg, "happy");
         } else {
+          quiz.streak = 0;
           playTone("ng");
           box.className =
             "rounded-2xl px-4 py-2.5 text-left border-2 bg-rose-50 border-rose-300 text-rose-900";
           document.getElementById("feedback-title").textContent =
             `❌ おしい！せいかいは「${q.choices[q.answerIndex]}」`;
-          setCharMessage("どんまい！つぎは いっしょに つかまえよう！", "sad");
+          charMsg = `どんまい！こたえは「${q.word}」だったよ。つぎは いっしょに つかまえよう！`;
+          setCharMessage(charMsg, "sad");
         }
         document.getElementById("feedback-detail").textContent =
           `${q.kanji}（${q.word}）：${q.meaning}`;
@@ -1438,7 +1503,7 @@
         fb.scrollIntoView({ behavior: "smooth", block: "nearest" });
         saveState();
         updateHeader();
-        speakCurrentFeedback();
+        speakText(charMsg, { key: "char" });
       }
 
       function nextQuestion() {
@@ -1475,12 +1540,11 @@
         document.getElementById("result-stars").textContent = `+${earnedStars}`;
         if (allOk) spawnConfetti();
         navigate("quiz-result");
-        setCharMessage(
-          allOk
-            ? "かんぺきだ〜！すごいぞ！"
-            : "おつかれさま！また あそぼうね！",
-          allOk ? "happy" : "normal",
-        );
+        const endMsg = allOk
+          ? "かんぺきだ〜！すごいぞ！"
+          : "おつかれさま！また あそぼうね！";
+        setCharMessage(endMsg, allOk ? "happy" : "normal");
+        speakText(endMsg, { key: "char" });
       }
 
       function spawnConfetti() {
@@ -1502,7 +1566,19 @@
         document.getElementById("zukan-filters").innerHTML = cats
           .map((c) => {
             const active = zukanFilter === c;
-            return `<button onclick="setZukanFilter('${c}')" class="px-3.5 py-1.5 rounded-full text-xs font-black border-2 ${active ? "bg-emerald-500 text-white border-emerald-600" : "bg-white text-slate-600 border-slate-200"}">${c === "all" ? "ぜんぶ" : c}</button>`;
+            const meta = CATEGORY_META[c];
+            const cls =
+              c === "all"
+                ? active
+                  ? "bg-slate-700 text-white border-slate-800"
+                  : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100"
+                : active
+                  ? meta?.filterActive ||
+                    "bg-emerald-500 text-white border-emerald-600"
+                  : meta?.filterIdle ||
+                    "bg-white text-slate-600 border-slate-200";
+            const label = c === "all" ? "ぜんぶ" : `${meta?.icon || "📘"} ${c}`;
+            return `<button onclick="setZukanFilter('${c}')" class="px-3.5 py-1.5 rounded-full text-xs font-black border-2 transition-colors ${cls}">${label}</button>`;
           })
           .join("");
 
@@ -1653,16 +1729,19 @@
 
       function confirmReset() {
         stopSpeech();
+        const keepSound = state.soundEnabled;
         state = {
           stars: 0,
           score: 0,
           learnedIds: [],
           ownedItems: ["none"],
           equippedItem: "none",
+          soundEnabled: keepSound,
         };
         charMood = "normal";
         saveState();
         closeResetModal();
+        syncSoundToggleUI();
         updateHeader();
         renderCharacter(true);
         renderZukan();
@@ -1680,6 +1759,7 @@
 
       async function init() {
         loadSave();
+        syncSoundToggleUI();
         renderCharacter(true);
         window.addEventListener("pagehide", stopSpeech);
         if ("speechSynthesis" in window) {
